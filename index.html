@@ -1919,4 +1919,408 @@
       document.getElementById('editDesc').value = tx.description;
       document.getElementById('editRelation').value = tx.relation || 'sendiri';
       document.getElementById('editPerson').value = tx.person || '';
-      d
+      document.getElementById('editMethod').value = tx.method;
+      document.getElementById('editMethodDetail').value = tx.methodDetail || '';
+      document.getElementById('editCategory').value = tx.category;
+      document.getElementById('editDate').value = tx.date;
+      document.getElementById('editTime').value = tx.time || getCurrentTime();
+      const debtWrap = document.getElementById('editDebtWrap');
+      if (tx.category === 'Hutang' || tx.category === 'Piutang') {
+        debtWrap.classList.remove('hidden');
+        document.getElementById('editDebtStatus').value = tx.debtStatus === 'paid' ? 'paid' : 'unpaid';
+      } else {
+        debtWrap.classList.add('hidden');
+      }
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    function buildExportData() {
+      const items = getFilteredTransactions();
+      const headers = ['Tanggal', 'Waktu', 'Sesi Waktu', 'Jenis', 'Deskripsi', 'Kategori', 'Status Hutang/Piutang', 'Metode Bayar', 'Detail Metode', 'Relasi Orang', 'Nama Orang', 'Nominal (Rp)', 'Input Asli'];
+      const rawRows = items.map(tx => [
+        tx.date,
+        tx.time || '',
+        getTimeOfDayLabel(tx.time),
+        tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+        tx.description,
+        tx.category,
+        (tx.category === 'Hutang' || tx.category === 'Piutang') ? (tx.debtStatus === 'paid' ? 'Lunas' : 'Belum Lunas') : '-',
+        tx.method,
+        tx.methodDetail || '',
+        tx.person ? (tx.relation || 'bareng') : 'sendiri',
+        tx.person || '',
+        tx.amount,
+        tx.raw || ''
+      ]);
+      const csvRows = rawRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const tsvRows = rawRows.map(r => r.map(v => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t'));
+      return {
+        count: items.length,
+        csv: [headers.join(','), ...csvRows].join('\r\n'),
+        tsv: [headers.join('\t'), ...tsvRows].join('\r\n')
+      };
+    }
+
+    function copyTextSafe(text, successMsg) {
+      const fallbackCopy = () => {
+        const ta = document.getElementById('exportTextarea');
+        const prev = ta.value;
+        ta.value = text;
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.value = prev;
+        if (ok) showToast(successMsg);
+        else showToast('Gagal menyalin otomatis. Pilih teks lalu tekan Ctrl+C.');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function triggerDownloadCSV(csvText) {
+      try {
+        const csvWithBom = '\uFEFF' + csvText;
+        const blob = new Blob([csvWithBom], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `catatan_uang_${getTodayISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Mencoba mengunduh CSV… Jika tidak terunduh, gunakan tombol Salin di atas.');
+      } catch (e) {
+        showToast('Unduhan otomatis diblokir. Gunakan tombol Salin CSV / Salin untuk Excel.');
+      }
+    }
+
+    function exportCSV() {
+      const data = buildExportData();
+      if (data.count === 0) {
+        showToast('Tidak ada data untuk diexport.');
+        return;
+      }
+      lastExportCSV = data.csv;
+      lastExportTSV = data.tsv;
+      document.getElementById('exportInfo').textContent = `Siap mengexport ${data.count} transaksi sesuai filter saat ini.`;
+      document.getElementById('exportTextarea').value = data.csv;
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('inputDate').value = getTodayISO();
+      document.getElementById('inputTime').value = getCurrentTime();
+      populateStaticSelects();
+      loadState();
+      renderAll();
+
+      // Debt Bell click scrolls to reminder panel
+      document.getElementById('btnDebtBell').addEventListener('click', () => {
+        const sec = document.getElementById('debtReminderSection');
+        if (!sec.classList.contains('hidden')) {
+          sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          showToast(currentLang === 'genz' ? 'Aman! Gak ada hutang/piutang yang nyangkut 🎉' : 'Tidak ada hutang atau piutang yang belum lunas.');
+        }
+      });
+
+      // Debt Reminder Panel Mark Paid delegation
+      document.getElementById('debtReminderList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-mark-paid]');
+        if (!btn) return;
+        toggleDebtStatus(btn.dataset.markPaid);
+      });
+
+      // Edit category change toggles debt status selector
+      document.getElementById('editCategory').addEventListener('change', (e) => {
+        const val = e.target.value;
+        const wrap = document.getElementById('editDebtWrap');
+        if (val === 'Hutang' || val === 'Piutang') wrap.classList.remove('hidden');
+        else wrap.classList.add('hidden');
+      });
+
+      // Language Switcher
+      document.getElementById('langGenZ').addEventListener('click', () => {
+        currentLang = 'genz';
+        saveLang();
+        renderAll();
+        showToast('Mode Santai (Gen Z) aktif! Gas catat~');
+      });
+      document.getElementById('langFormal').addEventListener('click', () => {
+        currentLang = 'formal';
+        saveLang();
+        renderAll();
+        showToast('Mode Formal diaktifkan.');
+      });
+
+      // Toggle extra options row (date, time, relation, person)
+      document.getElementById('btnToggleOptions').addEventListener('click', () => {
+        const row = document.getElementById('extraOptionsRow');
+        row.classList.toggle('hidden');
+        if (!row.classList.contains('hidden')) {
+          document.getElementById('inputTime').value = document.getElementById('inputTime').value || getCurrentTime();
+        }
+      });
+
+      // Quick input live preview
+      const quickInput = document.getElementById('quickInput');
+      quickInput.addEventListener('input', updateLivePreview);
+      ['inputDate', 'inputTime', 'inputRelation', 'inputMethod', 'inputPerson'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateLivePreview);
+        document.getElementById(id).addEventListener('change', updateLivePreview);
+      });
+
+      document.getElementById('btnClearInput').addEventListener('click', () => {
+        quickInput.value = '';
+        updateLivePreview();
+        quickInput.focus();
+      });
+
+      // Quick submit
+      document.getElementById('quickForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = quickInput.value.trim();
+        const err = document.getElementById('inputError');
+        if (!val) {
+          err.textContent = t().errEmpty;
+          err.classList.remove('hidden');
+          quickInput.focus();
+          return;
+        }
+        const parsed = parseSmartInput(val);
+        if (!parsed || !parsed.amount) {
+          err.textContent = t().errNoAmount;
+          err.classList.remove('hidden');
+          quickInput.focus();
+          return;
+        }
+
+        const tx = {
+          id: genId(),
+          date: parsed.date || getTodayISO(),
+          time: parsed.timeDetected ? parsed.time : (document.getElementById('inputTime').value || getCurrentTime()),
+          type: parsed.type,
+          description: parsed.description,
+          amount: parsed.amount,
+          method: parsed.method,
+          methodDetail: parsed.methodDetail,
+          category: parsed.category,
+          relation: parsed.person ? parsed.relation : 'sendiri',
+          person: parsed.person || '',
+          debtStatus: parsed.debtStatus || null,
+          raw: parsed.raw
+        };
+
+        transactions.unshift(tx);
+        isDemoActive = false;
+        saveState();
+
+        quickInput.value = '';
+        document.getElementById('inputPerson').value = '';
+        document.getElementById('inputRelation').value = 'auto';
+        document.getElementById('inputMethod').value = 'auto';
+        document.getElementById('inputTime').value = getCurrentTime();
+        updateLivePreview();
+        renderAll();
+
+        const pLabel = tx.person ? formatPersonBadge(tx.relation, tx.person) : '';
+        showToast(t().toastSaved(tx.description, formatRupiah(tx.amount), tx.method, pLabel));
+      });
+
+      // Sample chips
+      document.querySelectorAll('.sample-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quickInput.value = btn.dataset.sample || '';
+          updateLivePreview();
+          quickInput.focus();
+        });
+      });
+
+      // Clear demo banner
+      document.getElementById('btnClearDemo').addEventListener('click', () => {
+        transactions = [];
+        isDemoActive = false;
+        saveState();
+        renderAll();
+        showToast(t().toastClearedDemo);
+      });
+
+      // Period tabs
+      document.querySelectorAll('.period-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentPeriod = btn.dataset.period;
+          renderAll();
+        });
+      });
+
+      // Filters
+      ['searchInput', 'filterType', 'filterMethod', 'filterCategory', 'filterPerson'].forEach(id => {
+        document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', renderList);
+      });
+
+      // Transaction list edit/delete delegation
+      document.getElementById('transactionList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (action === 'toggle-debt') {
+          toggleDebtStatus(id);
+        } else if (action === 'edit') {
+          openEditModal(id);
+        } else if (action === 'delete') {
+          const tx = transactions.find(x => x.id === id);
+          if (!tx) return;
+          openConfirm(
+            currentLang === 'genz' ? 'Yakin mau hapus?' : 'Hapus Transaksi?',
+            `"${tx.description}" sebesar ${formatRupiah(tx.amount)} bakal dihapus permanen.`,
+            () => {
+              transactions = transactions.filter(x => x.id !== id);
+              saveState();
+              renderAll();
+              showToast(t().toastDeleted);
+            }
+          );
+        }
+      });
+
+      // Delete all
+      document.getElementById('btnDeleteAll').addEventListener('click', () => {
+        if (transactions.length === 0) {
+          showToast('Belum ada transaksi untuk dihapus.');
+          return;
+        }
+        openConfirm(
+          'Hapus Semua Transaksi?',
+          `Seluruh ${transactions.length} catatan bakal dihapus dari browser. Jangan lupa Export dulu kalau perlu.`,
+          () => {
+            transactions = [];
+            isDemoActive = false;
+            saveState();
+            renderAll();
+            showToast(t().toastDeleted);
+          }
+        );
+      });
+
+      // Export CSV & Modal events
+      document.getElementById('btnExport').addEventListener('click', exportCSV);
+      document.getElementById('closeExportModal').addEventListener('click', () => {
+        document.getElementById('exportModal').classList.add('hidden');
+      });
+      document.getElementById('exportModal').addEventListener('click', (e) => {
+        if (e.target.id === 'exportModal') document.getElementById('exportModal').classList.add('hidden');
+      });
+      document.getElementById('btnCopyCSV').addEventListener('click', () => {
+        copyTextSafe(lastExportCSV, 'Teks CSV berhasil disalin!');
+      });
+      document.getElementById('btnCopyTSV').addEventListener('click', () => {
+        copyTextSafe(lastExportTSV, 'Tersalin! Langsung tempel (Ctrl+V) di Excel atau Google Sheets.');
+      });
+      document.getElementById('btnDownloadCSV').addEventListener('click', () => {
+        triggerDownloadCSV(lastExportCSV);
+      });
+
+      // Edit Modal events
+      document.getElementById('closeEditModal').addEventListener('click', closeEditModal);
+      document.getElementById('cancelEdit').addEventListener('click', closeEditModal);
+      document.getElementById('editModal').addEventListener('click', (e) => {
+        if (e.target.id === 'editModal') closeEditModal();
+      });
+      document.getElementById('editForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editId').value;
+        const idx = transactions.findIndex(x => x.id === id);
+        if (idx === -1) return;
+
+        const amt = Math.round(Number(document.getElementById('editAmount').value));
+        if (!amt || amt <= 0) return;
+
+        const method = document.getElementById('editMethod').value;
+        const detail = document.getElementById('editMethodDetail').value.trim();
+        const person = document.getElementById('editPerson').value.trim();
+        const relation = person ? document.getElementById('editRelation').value : 'sendiri';
+
+        transactions[idx] = {
+          ...transactions[idx],
+          type: document.getElementById('editType').value,
+          amount: amt,
+          description: document.getElementById('editDesc').value.trim() || 'Transaksi',
+          relation: relation === 'sendiri' && person ? 'bareng' : relation,
+          person: capitalizeWords(person),
+          method,
+          methodDetail: detail || (method === 'Cash' ? 'Tunai' : 'Non-Cash'),
+          category: document.getElementById('editCategory').value,
+          debtStatus: (document.getElementById('editCategory').value === 'Hutang' || document.getElementById('editCategory').value === 'Piutang')
+            ? document.getElementById('editDebtStatus').value
+            : null,
+          date: document.getElementById('editDate').value,
+          time: document.getElementById('editTime').value || getCurrentTime()
+        };
+
+        saveState();
+        closeEditModal();
+        renderAll();
+        showToast(t().toastEdited);
+      });
+
+      // Rules Modal events
+      document.getElementById('btnRules').addEventListener('click', () => {
+        renderRulesModal();
+        document.getElementById('rulesModal').classList.remove('hidden');
+      });
+      document.getElementById('closeRulesModal').addEventListener('click', () => {
+        document.getElementById('rulesModal').classList.add('hidden');
+      });
+      document.getElementById('rulesModal').addEventListener('click', (e) => {
+        if (e.target.id === 'rulesModal') document.getElementById('rulesModal').classList.add('hidden');
+      });
+      document.getElementById('customRuleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const kw = document.getElementById('ruleKeyword').value.trim().toLowerCase();
+        const cat = document.getElementById('ruleCategory').value;
+        if (!kw) return;
+        customRules = customRules.filter(r => r.keyword !== kw);
+        customRules.unshift({ keyword: kw, category: cat });
+        saveRules();
+        document.getElementById('ruleKeyword').value = '';
+        renderRulesModal();
+        updateLivePreview();
+        showToast(`Aturan ditambah: "${kw}" → ${cat}`);
+      });
+      document.getElementById('customRulesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-del-rule]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.delRule);
+        customRules.splice(idx, 1);
+        saveRules();
+        renderRulesModal();
+        updateLivePreview();
+      });
+
+      // Confirm Modal events
+      document.getElementById('confirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('confirmModal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirmModal') closeConfirm();
+      });
+      document.getElementById('confirmOk').addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      });
+    });
+  </script>
+</body>
+</html>

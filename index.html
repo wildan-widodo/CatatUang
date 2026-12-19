@@ -74,6 +74,14 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Debt Reminder Bell Badge -->
+        <button id="btnDebtBell" type="button" title="Pengingat Hutang & Piutang" class="relative inline-flex items-center justify-center p-2 rounded-lg text-slate-600 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+          </svg>
+          <span id="debtBellCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm animate-pulse">0</span>
+        </button>
+
         <!-- Language / Tone Switcher -->
         <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200" role="group" aria-label="Pilihan bahasa">
           <button id="langGenZ" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold transition">Santai</button>
@@ -110,6 +118,24 @@
       </div>
       <button id="btnClearDemo" type="button" class="font-semibold underline hover:text-amber-950 transition"></button>
     </div>
+
+    <!-- Unpaid Hutang / Piutang Reminder Panel -->
+    <section id="debtReminderSection" class="hidden card-surface rounded-2xl border-rose-200 bg-gradient-to-br from-rose-50/70 via-white to-teal-50/60 overflow-hidden">
+      <div class="px-4 sm:px-5 py-3 border-b border-rose-100/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+          <h2 id="lblDebtPanelTitle" class="text-sm font-bold text-slate-900 truncate">Pengingat Hutang & Piutang Belum Lunas</h2>
+          <span id="debtTotalBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 shrink-0"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold tabular-nums">
+          <span id="debtSummaryHutang" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200"></span>
+          <span id="debtSummaryPiutang" class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200"></span>
+        </div>
+      </div>
+      <div id="debtReminderList" class="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
 
     <!-- Period Filter Tabs -->
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -188,21 +214,23 @@
           <button id="btnDeleteAll" type="button" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition"></button>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
-          <div class="relative col-span-2 sm:col-span-4">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <div class="relative sm:col-span-12">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
             </svg>
             <input id="searchInput" type="text" class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
           </div>
-          <select id="filterType" class="col-span-1 sm:col-span-2 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
-          <select id="filterMethod" class="col-span-1 sm:col-span-2 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
-          <select id="filterCategory" class="col-span-1 sm:col-span-2 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
-          <select id="filterPerson" class="col-span-1 sm:col-span-2 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+          <div class="grid grid-cols-2 sm:grid-cols-4 sm:col-span-12 gap-2">
+            <select id="filterType" class="w-full px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+            <select id="filterMethod" class="w-full px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+            <select id="filterCategory" class="w-full px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+            <select id="filterPerson" class="w-full px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+          </div>
         </div>
       </div>
 
-      <div id="transactionList" class="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
+      <div id="transactionList" class="divide-y divide-slate-100">
         <!-- Rendered by JS -->
       </div>
     </section>
@@ -223,8 +251,9 @@
         <span id="prevMethod" class="px-2 py-0.5 rounded-full font-semibold"></span>
         <span id="prevCategory" class="px-2 py-0.5 rounded-full font-semibold bg-white border border-slate-200 text-slate-700"></span>
         <span id="prevPerson" class="hidden px-2 py-0.5 rounded-full font-semibold bg-violet-100 text-violet-800"></span>
+        <span id="prevDebt" class="hidden px-2 py-0.5 rounded-full font-semibold"></span>
         <span id="prevTime" class="px-2 py-0.5 rounded-full font-medium bg-sky-50 text-sky-700 border border-sky-200 tabular-nums"></span>
-        <span id="prevDesc" class="text-slate-500 italic ml-auto truncate max-w-[200px]"></span>
+        <span id="prevDesc" class="text-slate-500 italic break-words w-full sm:w-auto sm:ml-auto"></span>
       </div>
 
       <!-- Error Hint -->
@@ -249,7 +278,14 @@
             <option value="dari">📩 Dari</option>
           </select>
         </div>
-        <div class="col-span-1 sm:col-span-4">
+        <div class="col-span-1 sm:col-span-2">
+          <select id="inputMethod" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-slate-50 focus:bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="auto">Metode: Auto</option>
+            <option value="cash">💵 Cash</option>
+            <option value="tf">🏦 TF / Transfer</option>
+          </select>
+        </div>
+        <div class="col-span-1 sm:col-span-2">
           <input id="inputPerson" type="text" list="peopleDatalist" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:bg-white text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
         </div>
       </div>
@@ -293,6 +329,8 @@
         <button type="button" data-sample="makan siang bareng Budi cash 50k" class="sample-chip shrink-0 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 transition">makan siang bareng Budi cash 50k</button>
         <button type="button" data-sample="olshop buat Ani non cash 100k" class="sample-chip shrink-0 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-slate-50 hover:bg-violet-50 text-slate-600 hover:text-violet-700 border border-slate-200 hover:border-violet-200 transition">olshop buat Ani non cash 100k</button>
         <button type="button" data-sample="kopi sama Raka qris 25rb jam 15.30" class="sample-chip shrink-0 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition">kopi sama Raka qris 25rb jam 15.30</button>
+        <button type="button" data-sample="nalangin Budi makan tf 50k" class="sample-chip shrink-0 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-slate-50 hover:bg-teal-50 text-slate-600 hover:text-teal-700 border border-slate-200 hover:border-teal-200 transition">nalangin Budi makan tf 50k</button>
+        <button type="button" data-sample="hutang ke Raka beli pulsa cash 30k" class="sample-chip shrink-0 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 transition">hutang ke Raka beli pulsa cash 30k</button>
         <button type="button" data-sample="gaji transfer 5jt" class="sample-chip shrink-0 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 transition">gaji transfer 5jt</button>
       </div>
     </div>
@@ -357,6 +395,13 @@
             <input id="editMethodDetail" type="text" placeholder="QRIS, BCA, Tunai..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
           </div>
         </div>
+        <div id="editDebtWrap" class="hidden">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Status Hutang / Piutang</label>
+          <select id="editDebtStatus" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="unpaid">⏳ Belum Lunas</option>
+            <option value="paid">✅ Lunas</option>
+          </select>
+        </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div class="col-span-3 sm:col-span-1">
             <label class="block text-xs font-medium text-slate-600 mb-1">Kategori</label>
@@ -408,6 +453,9 @@
           <p><strong>Bareng:</strong> <code class="px-1 py-0.5 rounded bg-slate-100">sama Budi</code>, <code class="px-1 py-0.5 rounded bg-slate-100">bareng Ani</code>, <code class="px-1 py-0.5 rounded bg-slate-100">sm Raka</code></p>
           <p><strong>Buat:</strong> <code class="px-1 py-0.5 rounded bg-slate-100">buat Ibu</code>, <code class="px-1 py-0.5 rounded bg-slate-100">untuk Dina</code>, <code class="px-1 py-0.5 rounded bg-slate-100">traktir Andi</code>, <code class="px-1 py-0.5 rounded bg-slate-100">beliin Adik</code></p>
           <p><strong>Dari:</strong> <code class="px-1 py-0.5 rounded bg-slate-100">dari Bos</code>, <code class="px-1 py-0.5 rounded bg-slate-100">dr Mama</code> · Bisa juga pakai <code class="px-1 py-0.5 rounded bg-slate-100">@Nama</code></p>
+          <p class="font-semibold text-slate-700 pt-1">Deteksi hutang & piutang otomatis:</p>
+          <p><strong>Hutang:</strong> <code class="px-1 py-0.5 rounded bg-slate-100">hutang ke Budi</code>, <code class="px-1 py-0.5 rounded bg-slate-100">pinjem Ani</code>, <code class="px-1 py-0.5 rounded bg-slate-100">ditalangin Raka</code></p>
+          <p><strong>Piutang:</strong> <code class="px-1 py-0.5 rounded bg-slate-100">nalangin Budi</code>, <code class="px-1 py-0.5 rounded bg-slate-100">minjemin Ani</code>, <code class="px-1 py-0.5 rounded bg-slate-100">utangin Raka</code> (tambah kata <code class="px-1 py-0.5 rounded bg-slate-100">lunas</code> jika sudah dibayar)</p>
           <p class="font-semibold text-slate-700 pt-1">Deteksi waktu otomatis:</p>
           <p><code class="px-1 py-0.5 rounded bg-slate-100">jam 14.30</code>, <code class="px-1 py-0.5 rounded bg-slate-100">09:15</code>, <code class="px-1 py-0.5 rounded bg-slate-100">kemarin</code>, <code class="px-1 py-0.5 rounded bg-slate-100">pagi</code>, <code class="px-1 py-0.5 rounded bg-slate-100">siang</code>, <code class="px-1 py-0.5 rounded bg-slate-100">sore</code>, <code class="px-1 py-0.5 rounded bg-slate-100">malam</code></p>
         </div>
@@ -519,7 +567,16 @@
         toastEdited: 'Perubahan udah kesimpen!',
         footer: 'Data kesimpen otomatis di HP/browser lo. Rajin-rajin Export biar aman ya.',
         relationLabels: { bareng: 'Bareng', buat: 'Buat', dari: 'Dari', sendiri: 'Sendiri' },
-        editTitle: 'Edit Catatan'
+        editTitle: 'Edit Catatan',
+        debtPanelTitle: 'Jangan Lupa! Hutang & Piutang Belum Lunas',
+        debtBadge: (n) => `${n} belum lunas`,
+        debtHutangSum: (v) => `Hutang lo: ${v}`,
+        debtPiutangSum: (v) => `Piutang (uang lo di orang): ${v}`,
+        markPaidBtn: 'Tandai Lunas ✓',
+        statusUnpaid: 'Belum Lunas',
+        statusPaid: 'Lunas',
+        toastMarkedPaid: (desc, p) => `Mantap! ${desc}${p ? ' (' + p + ')' : ''} udah ditandai LUNAS ✅`,
+        toastMarkedUnpaid: (desc) => `${desc} dibalikin ke Belum Lunas.`
       },
       formal: {
         subtitle: 'Pencatatan keuangan harian otomatis',
@@ -568,7 +625,16 @@
         toastEdited: 'Perubahan disimpan.',
         footer: 'Data tersimpan otomatis di browser perangkat Anda. Gunakan Export CSV untuk cadangan.',
         relationLabels: { bareng: 'Bersama', buat: 'Untuk', dari: 'Dari', sendiri: 'Sendiri' },
-        editTitle: 'Edit Transaksi'
+        editTitle: 'Edit Transaksi',
+        debtPanelTitle: 'Pengingat Hutang & Piutang Belum Lunas',
+        debtBadge: (n) => `${n} belum lunas`,
+        debtHutangSum: (v) => `Hutang: ${v}`,
+        debtPiutangSum: (v) => `Piutang: ${v}`,
+        markPaidBtn: 'Tandai Lunas ✓',
+        statusUnpaid: 'Belum Lunas',
+        statusPaid: 'Lunas',
+        toastMarkedPaid: (desc, p) => `Berhasil: ${desc}${p ? ' (' + p + ')' : ''} ditandai LUNAS.`,
+        toastMarkedUnpaid: (desc) => `${desc} diubah kembali menjadi Belum Lunas.`
       }
     };
 
@@ -580,11 +646,21 @@
       { id: 'Kesehatan', color: '#10b981', bg: '#ecfdf5', text: '#047857', emoji: '💊' },
       { id: 'Hiburan & Hobi', color: '#ec4899', bg: '#fdf2f8', text: '#be185d', emoji: '🎬' },
       { id: 'Pendidikan', color: '#8b5cf6', bg: '#f5f3ff', text: '#6d28d9', emoji: '📚' },
+      { id: 'Hutang', color: '#e11d48', bg: '#fff1f2', text: '#be123c', emoji: '💳' },
+      { id: 'Piutang', color: '#0d9488', bg: '#f0fdfa', text: '#0f766e', emoji: '🪙' },
       { id: 'Pemasukan', color: '#059669', bg: '#ecfdf5', text: '#047857', emoji: '💰' },
       { id: 'Lainnya', color: '#64748b', bg: '#f1f5f9', text: '#334155', emoji: '📌' }
     ];
 
     const CATEGORY_KEYWORDS = {
+      'Hutang': [
+        'hutang', 'ngutang', 'utang', 'pinjam', 'pinjem', 'ditalangin', 'talangin aku',
+        'talangin saya', 'bon', 'nyicil', 'cicil'
+      ],
+      'Piutang': [
+        'piutang', 'nalangin', 'talangin', 'minjemin', 'pinjemin', 'utangin', 'ngutangin',
+        'dipinjam', 'dipinjem', 'kasih pinjam', 'kasbon', 'talangan'
+      ],
       'Pemasukan': [
         'gaji', 'bonus', 'thr', 'freelance', 'proyek', 'project', 'jualan', 'omset', 'komisi',
         'cashback', 'dividen', 'bunga', 'refund', 'pendapatan', 'pemasukan', 'honor', 'upah',
@@ -885,6 +961,36 @@
           relation: 'bareng',
           person: 'Raka',
           raw: 'kopi sama Raka qris 25rb'
+        },
+        {
+          id: genId(),
+          date: today,
+          time: '11:20',
+          type: 'expense',
+          description: 'Nalangin makan siang',
+          amount: 50000,
+          method: 'Non-Cash',
+          methodDetail: 'QRIS',
+          category: 'Piutang',
+          relation: 'buat',
+          person: 'Budi',
+          debtStatus: 'unpaid',
+          raw: 'nalangin Budi makan siang qris 50k'
+        },
+        {
+          id: genId(),
+          date: yesterday,
+          time: '19:45',
+          type: 'income',
+          description: 'Beli pulsa darurat',
+          amount: 30000,
+          method: 'Non-Cash',
+          methodDetail: 'Transfer',
+          category: 'Hutang',
+          relation: 'dari',
+          person: 'Raka',
+          debtStatus: 'unpaid',
+          raw: 'hutang ke Raka beli pulsa darurat transfer 30k'
         }
       ];
       isDemoActive = true;
@@ -936,7 +1042,8 @@
 
       // Relation keyword patterns (longest phrase first)
       const patterns = [
-        { relation: 'buat', regex: /\b(?:untuk|buat|traktir|beliin|bayarin|kirim ke|tf ke|utk|for)\s+([a-zA-Z][a-zA-Z0-9'.]*(?:\s+[a-zA-Z][a-zA-Z0-9'.]*)?)/i },
+        { relation: 'dari', regex: /\b(?:ditalangin|hutang\s+ke|ngutang\s+ke|utang\s+ke|pinjam\s+ke|pinjem\s+ke|pinjam\s+dari|pinjem\s+dari)\s+([a-zA-Z][a-zA-Z0-9'.]*(?:\s+[a-zA-Z][a-zA-Z0-9'.]*)?)/i },
+        { relation: 'buat', regex: /\b(?:nalangin|talangin|minjemin|pinjemin|utangin|ngutangin|kasih\s+pinjam|untuk|buat|traktir|beliin|bayarin|kirim\s+ke|tf\s+ke|utk|for)\s+([a-zA-Z][a-zA-Z0-9'.]*(?:\s+[a-zA-Z][a-zA-Z0-9'.]*)?)/i },
         { relation: 'bareng', regex: /\b(?:bareng|sama|berdua|bertiga|sm|brg|with)\s+([a-zA-Z][a-zA-Z0-9'.]*(?:\s+[a-zA-Z][a-zA-Z0-9'.]*)?)/i },
         { relation: 'dari', regex: /\b(?:dari|dr|from)\s+([a-zA-Z][a-zA-Z0-9'.]*(?:\s+[a-zA-Z][a-zA-Z0-9'.]*)?)/i }
       ];
@@ -1043,6 +1150,18 @@
         }
       }
 
+      // 3b. Manual method override from extraOptionsRow (Cash / TF)
+      const manualMethod = document.getElementById('inputMethod')?.value || 'auto';
+      if (manualMethod === 'cash') {
+        method = 'Cash';
+        methodDetail = 'Tunai';
+        matchedMethodStr = matchedMethodStr || 'manual';
+      } else if (manualMethod === 'tf') {
+        method = 'Non-Cash';
+        methodDetail = 'Transfer';
+        matchedMethodStr = matchedMethodStr || 'manual';
+      }
+
       // 4. Person & Relation (check manual override from extraOptionsRow too)
       let personInfo = parsePersonAndRelation(raw);
       const manualRel = document.getElementById('inputRelation')?.value || 'auto';
@@ -1115,9 +1234,14 @@
         }
       }
 
-      const isIncome = category === 'Pemasukan' || /^\s*\+/.test(raw);
+      const isDebtCat = category === 'Hutang' || category === 'Piutang';
+      const isIncome = category === 'Pemasukan' || category === 'Hutang' || /^\s*\+/.test(raw);
       const type = isIncome ? 'income' : 'expense';
       if (type === 'income' && category === 'Lainnya') category = 'Pemasukan';
+      let debtStatus = null;
+      if (isDebtCat) {
+        debtStatus = /\b(lunas|sudah\s+bayar|udah\s+bayar|dibayar|kebayar)\b/i.test(raw) ? 'paid' : 'unpaid';
+      }
 
       const fallbackDate = document.getElementById('inputDate')?.value || getTodayISO();
       const fallbackTime = document.getElementById('inputTime')?.value || getCurrentTime();
@@ -1135,7 +1259,8 @@
         person: personInfo.person,
         date: td.date || fallbackDate,
         time: td.time || fallbackTime,
-        timeDetected: Boolean(td.time || td.date)
+        timeDetected: Boolean(td.time || td.date),
+        debtStatus
       };
     }
 
@@ -1272,6 +1397,109 @@
       updatePeopleUI();
     }
 
+    function getDaysAgoText(isoDate) {
+      const today = new Date(getTodayISO() + 'T00:00:00');
+      const target = new Date(isoDate + 'T00:00:00');
+      const diff = Math.round((today - target) / (1000 * 60 * 60 * 24));
+      if (diff <= 0) return 'Hari ini';
+      if (diff === 1) return '1 hari lalu';
+      return `${diff} hari lalu`;
+    }
+
+    function formatShortDate(isoDate) {
+      const d = new Date(isoDate + 'T00:00:00');
+      if (isNaN(d.getTime())) return isoDate;
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function toggleDebtStatus(id) {
+      const idx = transactions.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const tx = transactions[idx];
+      const next = tx.debtStatus === 'paid' ? 'unpaid' : 'paid';
+      tx.debtStatus = next;
+      tx.paidAt = next === 'paid' ? getTodayISO() : null;
+      saveState();
+      renderAll();
+      if (next === 'paid') showToast(t().toastMarkedPaid(tx.description, tx.person));
+      else showToast(t().toastMarkedUnpaid(tx.description));
+    }
+
+    function renderDebtReminders() {
+      const L = t();
+      const unpaid = transactions
+        .filter(tx => (tx.category === 'Hutang' || tx.category === 'Piutang') && tx.debtStatus !== 'paid')
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const bellCount = document.getElementById('debtBellCount');
+      const section = document.getElementById('debtReminderSection');
+
+      if (unpaid.length === 0) {
+        bellCount.classList.add('hidden');
+        section.classList.add('hidden');
+        return;
+      }
+
+      bellCount.textContent = unpaid.length > 99 ? '99+' : String(unpaid.length);
+      bellCount.classList.remove('hidden');
+      section.classList.remove('hidden');
+
+      const totalHutang = unpaid.filter(tx => tx.category === 'Hutang').reduce((s, tx) => s + Number(tx.amount || 0), 0);
+      const totalPiutang = unpaid.filter(tx => tx.category === 'Piutang').reduce((s, tx) => s + Number(tx.amount || 0), 0);
+
+      document.getElementById('lblDebtPanelTitle').textContent = L.debtPanelTitle;
+      document.getElementById('debtTotalBadge').textContent = L.debtBadge(unpaid.length);
+
+      const hEl = document.getElementById('debtSummaryHutang');
+      if (totalHutang > 0) {
+        hEl.textContent = L.debtHutangSum(formatRupiah(totalHutang));
+        hEl.classList.remove('hidden');
+      } else {
+        hEl.classList.add('hidden');
+      }
+
+      const pEl = document.getElementById('debtSummaryPiutang');
+      if (totalPiutang > 0) {
+        pEl.textContent = L.debtPiutangSum(formatRupiah(totalPiutang));
+        pEl.classList.remove('hidden');
+      } else {
+        pEl.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('debtReminderList');
+      listEl.innerHTML = unpaid.map(tx => {
+        const isHutang = tx.category === 'Hutang';
+        const pillCls = isHutang
+          ? 'bg-rose-100 text-rose-800 border-rose-200'
+          : 'bg-teal-100 text-teal-800 border-teal-200';
+        const who = tx.person ? tx.person : (currentLang === 'genz' ? 'Belum ditulis' : 'Tidak disebutkan');
+        const dateText = `${formatShortDate(tx.date)}${tx.time ? ' · ' + tx.time + ' WIB' : ''} (${getDaysAgoText(tx.date)})`;
+        return `
+          <div class="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-white/60 transition">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${pillCls}">
+                  ${isHutang ? '💳 Hutang' : '🪙 Piutang'} · ${escapeHtml(L.statusUnpaid)}
+                </span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${tx.method === 'Cash' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200'}">
+                  ${tx.method === 'Cash' ? '💵 Cash' : '🏦 ' + escapeHtml(tx.methodDetail && tx.methodDetail !== 'Non-Cash' ? tx.methodDetail : 'Transfer (TF)')}
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(who)}</span>
+              </div>
+              <p class="text-xs text-slate-700"><span class="text-slate-400">Keperluan:</span> <strong>${escapeHtml(tx.description)}</strong></p>
+              <p class="text-[11px] text-slate-500 tabular-nums">🗓️ ${escapeHtml(dateText)}</p>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+              <span class="text-sm sm:text-base font-extrabold tabular-nums ${isHutang ? 'text-rose-600' : 'text-teal-700'}">${formatRupiah(tx.amount)}</span>
+              <button type="button" data-mark-paid="${escapeHtml(tx.id)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                ${escapeHtml(L.markPaidBtn)}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderAll() {
       applyLanguageUI();
 
@@ -1321,6 +1549,7 @@
       document.getElementById('kpiNonCash').textContent = formatRupiah(nonCashExpense);
       document.getElementById('kpiNonCashPct').textContent = L.pctSub(nonCashPct);
 
+      renderDebtReminders();
       renderCharts(catTotals, cashExpense, nonCashExpense, totalExpense);
       renderList();
       updateLivePreview();
@@ -1475,7 +1704,7 @@
         const dayIncome = txs.filter(tx => tx.type === 'income').reduce((s, tx) => s + Number(tx.amount || 0), 0);
 
         htmlParts.push(`
-          <div class="bg-slate-50/90 px-4 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-semibold text-slate-600 sticky top-0 z-10 border-b border-slate-100">
+          <div class="bg-slate-50/95 backdrop-blur-sm px-4 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-semibold text-slate-600 sticky top-16 z-10 border-b border-slate-100">
             <span>${escapeHtml(formatDateHeader(date))}</span>
             <div class="flex items-center gap-3 tabular-nums">
               ${dayIncome > 0 ? `<span class="text-emerald-600">+${formatRupiah(dayIncome)}</span>` : ''}
@@ -1496,40 +1725,53 @@
             : tx.method;
           const personBadge = tx.person ? formatPersonBadge(tx.relation || 'bareng', tx.person) : '';
           const timeText = formatDetailedTime(tx.time);
+          const isDebt = tx.category === 'Hutang' || tx.category === 'Piutang';
+          const isPaid = tx.debtStatus === 'paid';
+          const debtBadgeHtml = isDebt
+            ? `<button type="button" data-action="toggle-debt" data-id="${escapeHtml(tx.id)}" title="Klik untuk ubah status Lunas / Belum Lunas" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold border transition ${isPaid ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}">${isPaid ? '✅ ' + escapeHtml(L.statusPaid) : '⏳ ' + escapeHtml(L.statusUnpaid)}</button>`
+            : '';
 
           htmlParts.push(`
-            <div class="px-4 sm:px-5 py-3 flex items-center gap-3 hover:bg-slate-50/80 transition group" data-id="${escapeHtml(tx.id)}">
-              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0" style="background-color:${cat.bg}">
-                ${cat.emoji}
-              </div>
-
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(tx.description)}</p>
-                  <span class="text-[11px] text-sky-700 font-medium tabular-nums shrink-0">${escapeHtml(timeText)}</span>
+            <div class="px-4 sm:px-5 py-3.5 hover:bg-slate-50/80 transition group space-y-2" data-id="${escapeHtml(tx.id)}">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 mt-0.5" style="background-color:${cat.bg}">
+                  ${cat.emoji}
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium border ${methodBadgeClass}">
-                    ${escapeHtml(methodLabel)}
-                  </span>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium" style="background-color:${cat.bg};color:${cat.text}">
-                    ${escapeHtml(tx.category)}
-                  </span>
-                  ${personBadge ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-violet-50 text-violet-700 border border-violet-200">${escapeHtml(personBadge)}</span>` : ''}
-                </div>
-              </div>
 
-              <div class="text-right shrink-0 flex items-center gap-1.5 sm:gap-3">
-                <p class="text-sm sm:text-base font-bold tabular-nums ${isInc ? 'text-emerald-600' : 'text-slate-900'}">
-                  ${isInc ? '+' : '-'}${formatRupiah(tx.amount)}
-                </p>
-                <div class="flex items-center gap-0.5 sm:opacity-60 sm:group-hover:opacity-100 transition">
-                  <button type="button" data-action="edit" data-id="${escapeHtml(tx.id)}" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
-                  </button>
-                  <button type="button" data-action="delete" data-id="${escapeHtml(tx.id)}" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                  </button>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start justify-between gap-2.5">
+                    <div class="min-w-0">
+                      <p class="text-sm sm:text-[15px] font-semibold text-slate-900 leading-snug break-words">${escapeHtml(tx.description)}</p>
+                      <p class="text-[11px] text-sky-700 font-medium tabular-nums mt-0.5">${escapeHtml(timeText)}</p>
+                    </div>
+                    <p class="text-sm sm:text-base font-extrabold tabular-nums shrink-0 text-right ${isInc ? 'text-emerald-600' : 'text-slate-900'}">
+                      ${isInc ? '+' : '-'}${formatRupiah(tx.amount)}
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${methodBadgeClass}">
+                        ${escapeHtml(methodLabel)}
+                      </span>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium" style="background-color:${cat.bg};color:${cat.text}">
+                        ${escapeHtml(tx.category)}
+                      </span>
+                      ${personBadge ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-violet-50 text-violet-700 border border-violet-200">${escapeHtml(personBadge)}</span>` : ''}
+                      ${debtBadgeHtml}
+                    </div>
+
+                    <div class="flex items-center gap-1 shrink-0 ml-auto">
+                      <button type="button" data-action="edit" data-id="${escapeHtml(tx.id)}" title="Edit" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-emerald-700 bg-slate-100/80 hover:bg-emerald-50 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                        <span class="hidden sm:inline">Edit</span>
+                      </button>
+                      <button type="button" data-action="delete" data-id="${escapeHtml(tx.id)}" title="Hapus" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-rose-600 bg-slate-100/80 hover:bg-rose-50 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                        <span class="hidden sm:inline">Hapus</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1603,6 +1845,16 @@
         prevPerson.classList.add('hidden');
       }
 
+      const prevDebt = document.getElementById('prevDebt');
+      if (parsed.category === 'Hutang' || parsed.category === 'Piutang') {
+        const paid = parsed.debtStatus === 'paid';
+        prevDebt.textContent = paid ? '✅ Lunas' : '⏳ Pengingat: Belum Lunas';
+        prevDebt.className = 'px-2 py-0.5 rounded-full font-semibold ' + (paid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800');
+        prevDebt.classList.remove('hidden');
+      } else {
+        prevDebt.classList.add('hidden');
+      }
+
       document.getElementById('prevTime').textContent = formatDetailedTime(parsed.time);
       document.getElementById('prevDesc').textContent = `"${parsed.description}"`;
     }
@@ -1667,368 +1919,4 @@
       document.getElementById('editDesc').value = tx.description;
       document.getElementById('editRelation').value = tx.relation || 'sendiri';
       document.getElementById('editPerson').value = tx.person || '';
-      document.getElementById('editMethod').value = tx.method;
-      document.getElementById('editMethodDetail').value = tx.methodDetail || '';
-      document.getElementById('editCategory').value = tx.category;
-      document.getElementById('editDate').value = tx.date;
-      document.getElementById('editTime').value = tx.time || getCurrentTime();
-      document.getElementById('editModal').classList.remove('hidden');
-    }
-
-    function closeEditModal() {
-      document.getElementById('editModal').classList.add('hidden');
-    }
-
-    function buildExportData() {
-      const items = getFilteredTransactions();
-      const headers = ['Tanggal', 'Waktu', 'Sesi Waktu', 'Jenis', 'Deskripsi', 'Kategori', 'Metode Bayar', 'Detail Metode', 'Relasi Orang', 'Nama Orang', 'Nominal (Rp)', 'Input Asli'];
-      const rawRows = items.map(tx => [
-        tx.date,
-        tx.time || '',
-        getTimeOfDayLabel(tx.time),
-        tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
-        tx.description,
-        tx.category,
-        tx.method,
-        tx.methodDetail || '',
-        tx.person ? (tx.relation || 'bareng') : 'sendiri',
-        tx.person || '',
-        tx.amount,
-        tx.raw || ''
-      ]);
-      const csvRows = rawRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-      const tsvRows = rawRows.map(r => r.map(v => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t'));
-      return {
-        count: items.length,
-        csv: [headers.join(','), ...csvRows].join('\r\n'),
-        tsv: [headers.join('\t'), ...tsvRows].join('\r\n')
-      };
-    }
-
-    function copyTextSafe(text, successMsg) {
-      const fallbackCopy = () => {
-        const ta = document.getElementById('exportTextarea');
-        const prev = ta.value;
-        ta.value = text;
-        ta.focus();
-        ta.select();
-        let ok = false;
-        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-        ta.value = prev;
-        if (ok) showToast(successMsg);
-        else showToast('Gagal menyalin otomatis. Pilih teks lalu tekan Ctrl+C.');
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(fallbackCopy);
-      } else {
-        fallbackCopy();
-      }
-    }
-
-    function triggerDownloadCSV(csvText) {
-      try {
-        const csvWithBom = '\uFEFF' + csvText;
-        const blob = new Blob([csvWithBom], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `catatan_uang_${getTodayISO()}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Mencoba mengunduh CSV… Jika tidak terunduh, gunakan tombol Salin di atas.');
-      } catch (e) {
-        showToast('Unduhan otomatis diblokir. Gunakan tombol Salin CSV / Salin untuk Excel.');
-      }
-    }
-
-    function exportCSV() {
-      const data = buildExportData();
-      if (data.count === 0) {
-        showToast('Tidak ada data untuk diexport.');
-        return;
-      }
-      lastExportCSV = data.csv;
-      lastExportTSV = data.tsv;
-      document.getElementById('exportInfo').textContent = `Siap mengexport ${data.count} transaksi sesuai filter saat ini.`;
-      document.getElementById('exportTextarea').value = data.csv;
-      document.getElementById('exportModal').classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // EVENT LISTENERS
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('inputDate').value = getTodayISO();
-      document.getElementById('inputTime').value = getCurrentTime();
-      populateStaticSelects();
-      loadState();
-      renderAll();
-
-      // Language Switcher
-      document.getElementById('langGenZ').addEventListener('click', () => {
-        currentLang = 'genz';
-        saveLang();
-        renderAll();
-        showToast('Mode Santai (Gen Z) aktif! Gas catat~');
-      });
-      document.getElementById('langFormal').addEventListener('click', () => {
-        currentLang = 'formal';
-        saveLang();
-        renderAll();
-        showToast('Mode Formal diaktifkan.');
-      });
-
-      // Toggle extra options row (date, time, relation, person)
-      document.getElementById('btnToggleOptions').addEventListener('click', () => {
-        const row = document.getElementById('extraOptionsRow');
-        row.classList.toggle('hidden');
-        if (!row.classList.contains('hidden')) {
-          document.getElementById('inputTime').value = document.getElementById('inputTime').value || getCurrentTime();
-        }
-      });
-
-      // Quick input live preview
-      const quickInput = document.getElementById('quickInput');
-      quickInput.addEventListener('input', updateLivePreview);
-      ['inputDate', 'inputTime', 'inputRelation', 'inputPerson'].forEach(id => {
-        document.getElementById(id).addEventListener('input', updateLivePreview);
-        document.getElementById(id).addEventListener('change', updateLivePreview);
-      });
-
-      document.getElementById('btnClearInput').addEventListener('click', () => {
-        quickInput.value = '';
-        updateLivePreview();
-        quickInput.focus();
-      });
-
-      // Quick submit
-      document.getElementById('quickForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const val = quickInput.value.trim();
-        const err = document.getElementById('inputError');
-        if (!val) {
-          err.textContent = t().errEmpty;
-          err.classList.remove('hidden');
-          quickInput.focus();
-          return;
-        }
-        const parsed = parseSmartInput(val);
-        if (!parsed || !parsed.amount) {
-          err.textContent = t().errNoAmount;
-          err.classList.remove('hidden');
-          quickInput.focus();
-          return;
-        }
-
-        const tx = {
-          id: genId(),
-          date: parsed.date || getTodayISO(),
-          time: parsed.timeDetected ? parsed.time : (document.getElementById('inputTime').value || getCurrentTime()),
-          type: parsed.type,
-          description: parsed.description,
-          amount: parsed.amount,
-          method: parsed.method,
-          methodDetail: parsed.methodDetail,
-          category: parsed.category,
-          relation: parsed.person ? parsed.relation : 'sendiri',
-          person: parsed.person || '',
-          raw: parsed.raw
-        };
-
-        transactions.unshift(tx);
-        isDemoActive = false;
-        saveState();
-
-        quickInput.value = '';
-        document.getElementById('inputPerson').value = '';
-        document.getElementById('inputRelation').value = 'auto';
-        document.getElementById('inputTime').value = getCurrentTime();
-        updateLivePreview();
-        renderAll();
-
-        const pLabel = tx.person ? formatPersonBadge(tx.relation, tx.person) : '';
-        showToast(t().toastSaved(tx.description, formatRupiah(tx.amount), tx.method, pLabel));
-      });
-
-      // Sample chips
-      document.querySelectorAll('.sample-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          quickInput.value = btn.dataset.sample || '';
-          updateLivePreview();
-          quickInput.focus();
-        });
-      });
-
-      // Clear demo banner
-      document.getElementById('btnClearDemo').addEventListener('click', () => {
-        transactions = [];
-        isDemoActive = false;
-        saveState();
-        renderAll();
-        showToast(t().toastClearedDemo);
-      });
-
-      // Period tabs
-      document.querySelectorAll('.period-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentPeriod = btn.dataset.period;
-          renderAll();
-        });
-      });
-
-      // Filters
-      ['searchInput', 'filterType', 'filterMethod', 'filterCategory', 'filterPerson'].forEach(id => {
-        document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', renderList);
-      });
-
-      // Transaction list edit/delete delegation
-      document.getElementById('transactionList').addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        const action = btn.dataset.action;
-        const id = btn.dataset.id;
-        if (action === 'edit') {
-          openEditModal(id);
-        } else if (action === 'delete') {
-          const tx = transactions.find(x => x.id === id);
-          if (!tx) return;
-          openConfirm(
-            currentLang === 'genz' ? 'Yakin mau hapus?' : 'Hapus Transaksi?',
-            `"${tx.description}" sebesar ${formatRupiah(tx.amount)} bakal dihapus permanen.`,
-            () => {
-              transactions = transactions.filter(x => x.id !== id);
-              saveState();
-              renderAll();
-              showToast(t().toastDeleted);
-            }
-          );
-        }
-      });
-
-      // Delete all
-      document.getElementById('btnDeleteAll').addEventListener('click', () => {
-        if (transactions.length === 0) {
-          showToast('Belum ada transaksi untuk dihapus.');
-          return;
-        }
-        openConfirm(
-          'Hapus Semua Transaksi?',
-          `Seluruh ${transactions.length} catatan bakal dihapus dari browser. Jangan lupa Export dulu kalau perlu.`,
-          () => {
-            transactions = [];
-            isDemoActive = false;
-            saveState();
-            renderAll();
-            showToast(t().toastDeleted);
-          }
-        );
-      });
-
-      // Export CSV & Modal events
-      document.getElementById('btnExport').addEventListener('click', exportCSV);
-      document.getElementById('closeExportModal').addEventListener('click', () => {
-        document.getElementById('exportModal').classList.add('hidden');
-      });
-      document.getElementById('exportModal').addEventListener('click', (e) => {
-        if (e.target.id === 'exportModal') document.getElementById('exportModal').classList.add('hidden');
-      });
-      document.getElementById('btnCopyCSV').addEventListener('click', () => {
-        copyTextSafe(lastExportCSV, 'Teks CSV berhasil disalin!');
-      });
-      document.getElementById('btnCopyTSV').addEventListener('click', () => {
-        copyTextSafe(lastExportTSV, 'Tersalin! Langsung tempel (Ctrl+V) di Excel atau Google Sheets.');
-      });
-      document.getElementById('btnDownloadCSV').addEventListener('click', () => {
-        triggerDownloadCSV(lastExportCSV);
-      });
-
-      // Edit Modal events
-      document.getElementById('closeEditModal').addEventListener('click', closeEditModal);
-      document.getElementById('cancelEdit').addEventListener('click', closeEditModal);
-      document.getElementById('editModal').addEventListener('click', (e) => {
-        if (e.target.id === 'editModal') closeEditModal();
-      });
-      document.getElementById('editForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('editId').value;
-        const idx = transactions.findIndex(x => x.id === id);
-        if (idx === -1) return;
-
-        const amt = Math.round(Number(document.getElementById('editAmount').value));
-        if (!amt || amt <= 0) return;
-
-        const method = document.getElementById('editMethod').value;
-        const detail = document.getElementById('editMethodDetail').value.trim();
-        const person = document.getElementById('editPerson').value.trim();
-        const relation = person ? document.getElementById('editRelation').value : 'sendiri';
-
-        transactions[idx] = {
-          ...transactions[idx],
-          type: document.getElementById('editType').value,
-          amount: amt,
-          description: document.getElementById('editDesc').value.trim() || 'Transaksi',
-          relation: relation === 'sendiri' && person ? 'bareng' : relation,
-          person: capitalizeWords(person),
-          method,
-          methodDetail: detail || (method === 'Cash' ? 'Tunai' : 'Non-Cash'),
-          category: document.getElementById('editCategory').value,
-          date: document.getElementById('editDate').value,
-          time: document.getElementById('editTime').value || getCurrentTime()
-        };
-
-        saveState();
-        closeEditModal();
-        renderAll();
-        showToast(t().toastEdited);
-      });
-
-      // Rules Modal events
-      document.getElementById('btnRules').addEventListener('click', () => {
-        renderRulesModal();
-        document.getElementById('rulesModal').classList.remove('hidden');
-      });
-      document.getElementById('closeRulesModal').addEventListener('click', () => {
-        document.getElementById('rulesModal').classList.add('hidden');
-      });
-      document.getElementById('rulesModal').addEventListener('click', (e) => {
-        if (e.target.id === 'rulesModal') document.getElementById('rulesModal').classList.add('hidden');
-      });
-      document.getElementById('customRuleForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const kw = document.getElementById('ruleKeyword').value.trim().toLowerCase();
-        const cat = document.getElementById('ruleCategory').value;
-        if (!kw) return;
-        customRules = customRules.filter(r => r.keyword !== kw);
-        customRules.unshift({ keyword: kw, category: cat });
-        saveRules();
-        document.getElementById('ruleKeyword').value = '';
-        renderRulesModal();
-        updateLivePreview();
-        showToast(`Aturan ditambah: "${kw}" → ${cat}`);
-      });
-      document.getElementById('customRulesList').addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-del-rule]');
-        if (!btn) return;
-        const idx = Number(btn.dataset.delRule);
-        customRules.splice(idx, 1);
-        saveRules();
-        renderRulesModal();
-        updateLivePreview();
-      });
-
-      // Confirm Modal events
-      document.getElementById('confirmCancel').addEventListener('click', closeConfirm);
-      document.getElementById('confirmModal').addEventListener('click', (e) => {
-        if (e.target.id === 'confirmModal') closeConfirm();
-      });
-      document.getElementById('confirmOk').addEventListener('click', () => {
-        const cb = confirmCallback;
-        closeConfirm();
-        if (cb) cb();
-      });
-    });
-  </script>
-</body>
-</html>
+      d

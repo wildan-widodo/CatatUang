@@ -60,7 +60,7 @@
 
   <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -69,92 +69,36 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">CatatUang</h1>
-          <p class="text-[11px] sm:text-xs text-slate-500 truncate">Pencatatan harian otomatis</p>
+          <p id="headerSubtitle" class="text-[11px] sm:text-xs text-slate-500 truncate"></p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnRules" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Language / Tone Switcher -->
+        <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200" role="group" aria-label="Pilihan bahasa">
+          <button id="langGenZ" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold transition">Santai</button>
+          <button id="langFormal" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold transition">Formal</button>
+        </div>
+
+        <button id="btnRules" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition" title="Aturan Kata Kunci">
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
           </svg>
-          <span class="hidden sm:inline">Aturan</span>
+          <span id="btnRulesLabel" class="hidden sm:inline">Aturan</span>
         </button>
-        <button id="btnExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+
+        <button id="btnExport" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition" title="Export CSV">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
           </svg>
-          <span class="hidden sm:inline">Export CSV</span>
+          <span id="btnExportLabel" class="hidden sm:inline">Export</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 flex-1">
-
-    <!-- Smart Quick Input Card -->
-    <section class="card-surface rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-white via-white to-emerald-50/40">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div>
-          <h2 class="text-sm sm:text-base font-semibold text-slate-900">Input Cepat</h2>
-          <p class="text-xs text-slate-500">Ketik bebas seperti chat — metode bayar, nominal, dan kategori otomatis terdeteksi.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <label for="inputDate" class="sr-only">Tanggal</label>
-          <input id="inputDate" type="date" class="text-xs sm:text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
-        </div>
-      </div>
-
-      <form id="quickForm" class="flex flex-col sm:flex-row gap-2.5" autocomplete="off">
-        <div class="relative flex-1">
-          <input
-            id="quickInput"
-            type="text"
-            placeholder="Contoh: makan siang cash 50k  atau  olshop non cash 100k"
-            class="w-full pl-4 pr-10 py-3 rounded-xl border border-slate-300 bg-white text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition shadow-sm"
-          />
-          <button id="btnClearInput" type="button" title="Bersihkan" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-        <button
-          id="btnSubmit"
-          type="submit"
-          class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm sm:text-base font-semibold shadow-sm transition shrink-0"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-          </svg>
-          Catat
-        </button>
-      </form>
-
-      <!-- Live Parse Preview -->
-      <div id="livePreview" class="hidden mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-2 text-xs">
-        <span class="text-slate-500 font-medium mr-1">Terdeteksi:</span>
-        <span id="prevType" class="px-2.5 py-1 rounded-full font-semibold"></span>
-        <span id="prevAmount" class="px-2.5 py-1 rounded-full font-bold tabular-nums bg-white border border-slate-200 text-slate-900"></span>
-        <span id="prevMethod" class="px-2.5 py-1 rounded-full font-semibold"></span>
-        <span id="prevCategory" class="px-2.5 py-1 rounded-full font-semibold bg-white border border-slate-200 text-slate-700"></span>
-        <span id="prevDesc" class="text-slate-500 italic ml-auto truncate max-w-full"></span>
-      </div>
-
-      <!-- Error Hint -->
-      <p id="inputError" class="hidden mt-2 text-xs text-rose-600 font-medium"></p>
-
-      <!-- Example Chips -->
-      <div class="mt-3 flex flex-wrap items-center gap-1.5">
-        <span class="text-[11px] text-slate-400 font-medium mr-1">Coba ketik:</span>
-        <button type="button" data-sample="makan siang cash 50k" class="sample-chip text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 transition">makan siang cash 50k</button>
-        <button type="button" data-sample="olshop non cash 100k" class="sample-chip text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition">olshop non cash 100k</button>
-        <button type="button" data-sample="kopi qris 25rb" class="sample-chip text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition">kopi qris 25rb</button>
-        <button type="button" data-sample="bensin cash 30k" class="sample-chip text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-amber-50 text-slate-600 hover:text-amber-700 border border-slate-200 hover:border-amber-200 transition">bensin cash 30k</button>
-        <button type="button" data-sample="gaji transfer 5jt" class="sample-chip text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 transition">gaji transfer 5jt</button>
-      </div>
-    </section>
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-44 sm:pb-40 space-y-5 flex-1">
 
     <!-- Sample Data Notice Banner -->
     <div id="demoBanner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800">
@@ -162,9 +106,9 @@
         <svg class="w-4 h-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
-        <span>Saat ini menampilkan <strong>data contoh</strong> agar Anda bisa langsung melihat cara kerjanya.</span>
+        <span id="demoBannerText"></span>
       </div>
-      <button id="btnClearDemo" type="button" class="font-semibold underline hover:text-amber-950 transition">Mulai dari kosong</button>
+      <button id="btnClearDemo" type="button" class="font-semibold underline hover:text-amber-950 transition"></button>
     </div>
 
     <!-- Period Filter Tabs -->
@@ -181,33 +125,33 @@
     <!-- KPI Summary Cards -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <div class="card-surface rounded-2xl p-4">
-        <p class="text-[11px] sm:text-xs font-medium text-slate-500 mb-1">Saldo Bersih</p>
+        <p id="lblKpiBalance" class="text-[11px] sm:text-xs font-medium text-slate-500 mb-1"></p>
         <p id="kpiBalance" class="text-lg sm:text-2xl font-extrabold tabular-nums text-slate-900 tracking-tight">Rp0</p>
-        <p id="kpiIncomeSub" class="text-[11px] text-emerald-600 font-medium mt-1 tabular-nums">Pemasukan: Rp0</p>
+        <p id="kpiIncomeSub" class="text-[11px] text-emerald-600 font-medium mt-1 tabular-nums"></p>
       </div>
 
       <div class="card-surface rounded-2xl p-4">
-        <p class="text-[11px] sm:text-xs font-medium text-slate-500 mb-1">Total Pengeluaran</p>
+        <p id="lblKpiExpense" class="text-[11px] sm:text-xs font-medium text-slate-500 mb-1"></p>
         <p id="kpiExpense" class="text-lg sm:text-2xl font-extrabold tabular-nums text-rose-600 tracking-tight">Rp0</p>
-        <p id="kpiCountSub" class="text-[11px] text-slate-500 font-medium mt-1">0 transaksi</p>
+        <p id="kpiCountSub" class="text-[11px] text-slate-500 font-medium mt-1"></p>
       </div>
 
       <div class="card-surface rounded-2xl p-4">
         <div class="flex items-center justify-between mb-1">
-          <p class="text-[11px] sm:text-xs font-medium text-slate-500">Keluar · Cash</p>
+          <p id="lblKpiCash" class="text-[11px] sm:text-xs font-medium text-slate-500"></p>
           <span class="w-2 h-2 rounded-full bg-amber-500"></span>
         </div>
         <p id="kpiCash" class="text-lg sm:text-2xl font-extrabold tabular-nums text-slate-900 tracking-tight">Rp0</p>
-        <p id="kpiCashPct" class="text-[11px] text-amber-700 font-medium mt-1 tabular-nums">0% dari pengeluaran</p>
+        <p id="kpiCashPct" class="text-[11px] text-amber-700 font-medium mt-1 tabular-nums"></p>
       </div>
 
       <div class="card-surface rounded-2xl p-4">
         <div class="flex items-center justify-between mb-1">
-          <p class="text-[11px] sm:text-xs font-medium text-slate-500">Keluar · Non-Cash</p>
+          <p id="lblKpiNonCash" class="text-[11px] sm:text-xs font-medium text-slate-500"></p>
           <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
         </div>
         <p id="kpiNonCash" class="text-lg sm:text-2xl font-extrabold tabular-nums text-slate-900 tracking-tight">Rp0</p>
-        <p id="kpiNonCashPct" class="text-[11px] text-indigo-700 font-medium mt-1 tabular-nums">0% dari pengeluaran</p>
+        <p id="kpiNonCashPct" class="text-[11px] text-indigo-700 font-medium mt-1 tabular-nums"></p>
       </div>
     </section>
 
@@ -215,27 +159,23 @@
     <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="card-surface rounded-2xl p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-semibold text-slate-900">Pengeluaran per Kategori</h3>
+          <h3 id="lblChartCat" class="text-sm font-semibold text-slate-900"></h3>
           <span id="chartCatTotal" class="text-xs font-semibold text-slate-500 tabular-nums">Rp0</span>
         </div>
         <div id="catChartWrap" class="relative h-56">
           <canvas id="categoryChart"></canvas>
-          <div id="catEmpty" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400">
-            Belum ada data pengeluaran
-          </div>
+          <div id="catEmpty" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400"></div>
         </div>
       </div>
 
       <div class="card-surface rounded-2xl p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-semibold text-slate-900">Metode Bayar (Cash vs Non-Cash)</h3>
+          <h3 id="lblChartMethod" class="text-sm font-semibold text-slate-900"></h3>
           <span id="chartMethodTotal" class="text-xs font-semibold text-slate-500 tabular-nums">Rp0</span>
         </div>
         <div id="methodChartWrap" class="relative h-56">
           <canvas id="methodChart"></canvas>
-          <div id="methodEmpty" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400">
-            Belum ada data pengeluaran
-          </div>
+          <div id="methodEmpty" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400"></div>
         </div>
       </div>
     </section>
@@ -244,30 +184,21 @@
     <section class="card-surface rounded-2xl overflow-hidden">
       <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm sm:text-base font-semibold text-slate-900">Riwayat Transaksi</h3>
-          <button id="btnDeleteAll" type="button" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition">Hapus Semua</button>
+          <h3 id="lblHistoryTitle" class="text-sm sm:text-base font-semibold text-slate-900"></h3>
+          <button id="btnDeleteAll" type="button" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition"></button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <div class="relative sm:col-span-5">
+        <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
+          <div class="relative col-span-2 sm:col-span-4">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
             </svg>
-            <input id="searchInput" type="text" placeholder="Cari transaksi, catatan..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+            <input id="searchInput" type="text" class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
           </div>
-          <select id="filterType" class="sm:col-span-2 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-            <option value="all">Semua Jenis</option>
-            <option value="expense">Pengeluaran</option>
-            <option value="income">Pemasukan</option>
-          </select>
-          <select id="filterMethod" class="sm:col-span-2 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-            <option value="all">Semua Metode</option>
-            <option value="Cash">Cash</option>
-            <option value="Non-Cash">Non-Cash</option>
-          </select>
-          <select id="filterCategory" class="sm:col-span-3 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-            <option value="all">Semua Kategori</option>
-          </select>
+          <select id="filterType" class="col-span-1 sm:col-span-2 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+          <select id="filterMethod" class="col-span-1 sm:col-span-2 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+          <select id="filterCategory" class="col-span-1 sm:col-span-2 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+          <select id="filterPerson" class="col-span-1 sm:col-span-2 px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
         </div>
       </div>
 
@@ -276,17 +207,105 @@
       </div>
     </section>
 
+    <p id="footerNote" class="text-center text-[11px] text-slate-400 pt-1"></p>
+
   </main>
 
-  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 pb-8 pt-2 text-center text-[11px] text-slate-400">
-    Data tersimpan otomatis di browser perangkat Anda (localStorage). Gunakan tombol Export CSV untuk cadangan.
-  </footer>
+  <!-- Sticky Bottom Quick Input Bar (chat-style, ergonomic for Android) -->
+  <div id="bottomDock" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.08)]">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 space-y-2">
+
+      <!-- Live Parse Preview (shows right above input) -->
+      <div id="livePreview" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
+        <span id="prevLabel" class="text-slate-500 font-medium mr-0.5"></span>
+        <span id="prevType" class="px-2 py-0.5 rounded-full font-semibold"></span>
+        <span id="prevAmount" class="px-2 py-0.5 rounded-full font-bold tabular-nums bg-white border border-slate-200 text-slate-900"></span>
+        <span id="prevMethod" class="px-2 py-0.5 rounded-full font-semibold"></span>
+        <span id="prevCategory" class="px-2 py-0.5 rounded-full font-semibold bg-white border border-slate-200 text-slate-700"></span>
+        <span id="prevPerson" class="hidden px-2 py-0.5 rounded-full font-semibold bg-violet-100 text-violet-800"></span>
+        <span id="prevTime" class="px-2 py-0.5 rounded-full font-medium bg-sky-50 text-sky-700 border border-sky-200 tabular-nums"></span>
+        <span id="prevDesc" class="text-slate-500 italic ml-auto truncate max-w-[200px]"></span>
+      </div>
+
+      <!-- Error Hint -->
+      <p id="inputError" class="hidden text-xs text-rose-600 font-medium px-1"></p>
+
+      <!-- Collapsible Extra Options (Date, Time, Person) -->
+      <div id="extraOptionsRow" class="hidden grid grid-cols-2 sm:grid-cols-12 gap-2 pt-0.5">
+        <div class="col-span-1 sm:col-span-3">
+          <label id="lblInputDate" for="inputDate" class="sr-only">Tanggal</label>
+          <input id="inputDate" type="date" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+        <div class="col-span-1 sm:col-span-2">
+          <label id="lblInputTime" for="inputTime" class="sr-only">Jam</label>
+          <input id="inputTime" type="time" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:bg-white text-slate-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+        <div class="col-span-1 sm:col-span-3">
+          <select id="inputRelation" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="auto">Relasi: Otomatis</option>
+            <option value="sendiri">👤 Sendiri</option>
+            <option value="bareng">👥 Bareng</option>
+            <option value="buat">🎁 Buat</option>
+            <option value="dari">📩 Dari</option>
+          </select>
+        </div>
+        <div class="col-span-1 sm:col-span-4">
+          <input id="inputPerson" type="text" list="peopleDatalist" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:bg-white text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+      </div>
+
+      <!-- Main Quick Input Row -->
+      <form id="quickForm" class="flex items-center gap-2" autocomplete="off">
+        <button id="btnToggleOptions" type="button" title="Atur tanggal, jam, & nama orang" class="p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition shrink-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </button>
+
+        <div class="relative flex-1 min-w-0">
+          <input
+            id="quickInput"
+            type="text"
+            class="w-full pl-3.5 pr-9 py-2.5 sm:py-3 rounded-xl border border-slate-300 bg-white text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition shadow-sm"
+          />
+          <button id="btnClearInput" type="button" title="Bersihkan" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <button
+          id="btnSubmit"
+          type="submit"
+          class="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm sm:text-base font-semibold shadow-sm transition shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+          </svg>
+          <span id="btnSubmitLabel">Catat</span>
+        </button>
+      </form>
+
+      <!-- Compact Example Chips -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+        <span id="lblTrySample" class="text-[10px] sm:text-[11px] text-slate-400 font-medium shrink-0 mr-0.5"></span>
+        <button type="button" data-sample="makan siang bareng Budi cash 50k" class="sample-chip shrink-0 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 transition">makan siang bareng Budi cash 50k</button>
+        <button type="button" data-sample="olshop buat Ani non cash 100k" class="sample-chip shrink-0 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-slate-50 hover:bg-violet-50 text-slate-600 hover:text-violet-700 border border-slate-200 hover:border-violet-200 transition">olshop buat Ani non cash 100k</button>
+        <button type="button" data-sample="kopi sama Raka qris 25rb jam 15.30" class="sample-chip shrink-0 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition">kopi sama Raka qris 25rb jam 15.30</button>
+        <button type="button" data-sample="gaji transfer 5jt" class="sample-chip shrink-0 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 transition">gaji transfer 5jt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved People Datalist -->
+  <datalist id="peopleDatalist"></datalist>
 
   <!-- Edit Modal -->
   <div id="editModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 modal-fade">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-sm sm:text-base font-bold text-slate-900">Edit Transaksi</h3>
+        <h3 id="lblEditTitle" class="text-sm sm:text-base font-bold text-slate-900">Edit Transaksi</h3>
         <button id="closeEditModal" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -312,6 +331,21 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Relasi Orang</label>
+            <select id="editRelation" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="sendiri">👤 Sendiri</option>
+              <option value="bareng">👥 Bareng</option>
+              <option value="buat">🎁 Buat</option>
+              <option value="dari">📩 Dari</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Orang</label>
+            <input id="editPerson" type="text" list="peopleDatalist" placeholder="Mis. Budi, Ani..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Metode Bayar</label>
             <select id="editMethod" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
               <option value="Cash">Cash</option>
@@ -319,23 +353,27 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Detail Metode (opsional)</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Detail Metode</label>
             <input id="editMethodDetail" type="text" placeholder="QRIS, BCA, Tunai..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-3 sm:col-span-1">
             <label class="block text-xs font-medium text-slate-600 mb-1">Kategori</label>
-            <select id="editCategory" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+            <select id="editCategory" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
           </div>
-          <div>
+          <div class="col-span-2 sm:col-span-1">
             <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
-            <input id="editDate" type="date" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <input id="editDate" type="date" required class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div class="col-span-1">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Jam</label>
+            <input id="editTime" type="time" required class="w-full px-2 py-2 text-sm rounded-lg border border-slate-300 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
           </div>
         </div>
         <div class="pt-2 flex items-center justify-end gap-2">
           <button id="cancelEdit" type="button" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">Simpan Perubahan</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">Simpan</button>
         </div>
       </form>
     </div>
@@ -347,7 +385,7 @@
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="text-sm sm:text-base font-bold text-slate-900">Aturan Kata Kunci Otomatis</h3>
-          <p class="text-xs text-slate-500">Tambahkan kata kunci kustom agar program makin akurat mengenali transaksi Anda.</p>
+          <p class="text-xs text-slate-500">Tambah kata kunci sendiri biar deteksi makin akurat.</p>
         </div>
         <button id="closeRulesModal" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -365,31 +403,19 @@
           <div id="customRulesList" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
         </div>
 
+        <div class="pt-2 border-t border-slate-100 text-xs text-slate-500 space-y-1.5">
+          <p class="font-semibold text-slate-700">Deteksi orang otomatis:</p>
+          <p><strong>Bareng:</strong> <code class="px-1 py-0.5 rounded bg-slate-100">sama Budi</code>, <code class="px-1 py-0.5 rounded bg-slate-100">bareng Ani</code>, <code class="px-1 py-0.5 rounded bg-slate-100">sm Raka</code></p>
+          <p><strong>Buat:</strong> <code class="px-1 py-0.5 rounded bg-slate-100">buat Ibu</code>, <code class="px-1 py-0.5 rounded bg-slate-100">untuk Dina</code>, <code class="px-1 py-0.5 rounded bg-slate-100">traktir Andi</code>, <code class="px-1 py-0.5 rounded bg-slate-100">beliin Adik</code></p>
+          <p><strong>Dari:</strong> <code class="px-1 py-0.5 rounded bg-slate-100">dari Bos</code>, <code class="px-1 py-0.5 rounded bg-slate-100">dr Mama</code> · Bisa juga pakai <code class="px-1 py-0.5 rounded bg-slate-100">@Nama</code></p>
+          <p class="font-semibold text-slate-700 pt-1">Deteksi waktu otomatis:</p>
+          <p><code class="px-1 py-0.5 rounded bg-slate-100">jam 14.30</code>, <code class="px-1 py-0.5 rounded bg-slate-100">09:15</code>, <code class="px-1 py-0.5 rounded bg-slate-100">kemarin</code>, <code class="px-1 py-0.5 rounded bg-slate-100">pagi</code>, <code class="px-1 py-0.5 rounded bg-slate-100">siang</code>, <code class="px-1 py-0.5 rounded bg-slate-100">sore</code>, <code class="px-1 py-0.5 rounded bg-slate-100">malam</code></p>
+        </div>
+
         <div class="pt-2 border-t border-slate-100">
-          <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Daftar Kata Kunci Bawaan</h4>
+          <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Kata Kunci Kategori Bawaan</h4>
           <div id="builtInRulesList" class="space-y-2 text-xs"></div>
         </div>
-
-        <div class="pt-2 border-t border-slate-100 text-xs text-slate-500 space-y-1">
-          <p class="font-semibold text-slate-700">Format nominal yang didukung:</p>
-          <p><code class="px-1.5 py-0.5 rounded bg-slate-100">50k</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100">50rb</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100">50.000</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100">50000</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100">1,5jt</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100">2jt</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100">rp 25.000</code></p>
-          <p class="font-semibold text-slate-700 pt-1">Deteksi metode bayar:</p>
-          <p><strong>Cash:</strong> cash, tunai, kontan, uang pas. <strong>Non-Cash:</strong> non cash, non-cash, noncash, qris, transfer, tf, debit, kredit, cc, gopay, ovo, dana, shopeepay, spay, bca, mandiri, bri, bni, jago, seabank, emoney, flazz, mbanking.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Confirm Modal -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 modal-fade">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-5 space-y-4">
-      <div class="space-y-1">
-        <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Konfirmasi</h3>
-        <p id="confirmDesc" class="text-xs sm:text-sm text-slate-600"></p>
-      </div>
-      <div class="flex items-center justify-end gap-2">
-        <button id="confirmCancel" type="button" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
-        <button id="confirmOk" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Hapus</button>
       </div>
     </div>
   </div>
@@ -410,33 +436,141 @@
         <p id="exportInfo" class="text-xs text-slate-600"></p>
         <textarea id="exportTextarea" readonly rows="8" class="w-full p-3 text-xs font-mono rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></textarea>
         <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-          <button id="btnCopyCSV" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-            Salin CSV
-          </button>
-          <button id="btnCopyTSV" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
-            Salin untuk Excel/Sheets
-          </button>
-          <button id="btnDownloadCSV" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-            Unduh .csv
-          </button>
+          <button id="btnCopyCSV" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Salin CSV</button>
+          <button id="btnCopyTSV" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">Salin untuk Excel/Sheets</button>
+          <button id="btnDownloadCSV" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">Unduh .csv</button>
         </div>
-        <p class="text-[11px] text-slate-400">Tips: Jika tombol <strong>Unduh .csv</strong> diblokir oleh jendela pratinjau, klik <strong>Salin untuk Excel/Sheets</strong> lalu langsung tempel (Ctrl+V) di Google Sheets atau Excel.</p>
+        <p class="text-[11px] text-slate-400">Tips: Kalau tombol <strong>Unduh .csv</strong> tertahan di jendela pratinjau, klik <strong>Salin untuk Excel/Sheets</strong> lalu tempel (Ctrl+V) langsung di Google Sheets atau Excel.</p>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg toast-enter"></div>
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 modal-fade">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-5 space-y-4">
+      <div class="space-y-1">
+        <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Konfirmasi</h3>
+        <p id="confirmDesc" class="text-xs sm:text-sm text-slate-600"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirmCancel" type="button" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
+        <button id="confirmOk" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast (placed above bottom dock) -->
+  <div id="toast" class="hidden fixed bottom-36 sm:bottom-32 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg toast-enter max-w-[90vw] text-center"></div>
 
   <script>
     // =========================================================================
-    // CONFIGURATION & CATEGORY DEFINITIONS
+    // CONFIG & I18N (GEN Z / SANTAI vs FORMAL)
     // =========================================================================
     const STORAGE_KEY = 'catatuang_v1_transactions';
     const RULES_KEY = 'catatuang_v1_custom_rules';
     const DEMO_FLAG_KEY = 'catatuang_v1_demo_active';
+    const LANG_KEY = 'catatuang_v1_lang';
+
+    const I18N = {
+      genz: {
+        subtitle: 'Catetin duit lo biar gak boncos',
+        btnRules: 'Aturan',
+        btnExport: 'Export',
+        demoBanner: 'Ini masih <strong>data contoh</strong> ya, biar lo kebayang cara kerjanya.',
+        btnClearDemo: 'Bersihin contoh',
+        periodLabels: {
+          today: 'Lagi liat hari ini',
+          week: 'Lagi liat 7 hari terakhir',
+          month: 'Lagi liat bulan ini',
+          all: 'Semua riwayat lo'
+        },
+        kpiBalance: 'Sisa Duit',
+        kpiIncomeSub: (v) => `Masuk: ${v}`,
+        kpiExpense: 'Total Keluar',
+        kpiCountSub: (n) => `${n} catatan`,
+        kpiCash: 'Keluar · Cash',
+        kpiNonCash: 'Keluar · Non-Cash',
+        pctSub: (p) => `${p}% dari total keluar`,
+        chartCat: 'Paling Boncos di Mana?',
+        chartMethod: 'Cash vs Non-Cash',
+        chartEmpty: 'Belum ada pengeluaran nih',
+        historyTitle: 'Riwayat Jajan & Duit',
+        deleteAll: 'Hapus Semua',
+        searchPlaceholder: 'Cari jajan, kategori, nama orang...',
+        allTypes: 'Semua Jenis',
+        expenseLabel: 'Keluar',
+        incomeLabel: 'Masuk',
+        allMethods: 'Semua Metode',
+        allCategories: 'Semua Kategori',
+        allPeople: 'Semua Orang',
+        soloOnly: 'Sendiri aja',
+        emptyTitle: 'Belum ada catatan nih',
+        emptyHint: 'Ketik aja di bar bawah, contoh: <span class="font-medium text-slate-600">"makan siang bareng Budi cash 50k"</span>',
+        prevLabel: 'Nangkep:',
+        quickPlaceholder: 'Ketik santai: makan bareng Budi cash 50k...',
+        btnSubmit: 'Catat!',
+        trySample: 'Cobain:',
+        personPlaceholder: 'Nama orang (opsional)',
+        errEmpty: 'Ketik dulu dong, contoh: "makan siang bareng Budi cash 50k".',
+        errNoAmount: 'Nominalnya belum kebaca nih. Tambahin angka kayak "50k", "25rb", atau "1,5jt".',
+        toastSaved: (d, a, m, p) => `Udah kecatat! ${d} (${a} · ${m}${p ? ' · ' + p : ''})`,
+        toastDeleted: 'Oke, udah dihapus ya.',
+        toastClearedDemo: 'Data contoh dibersihin. Gas mulai nyatet!',
+        toastEdited: 'Perubahan udah kesimpen!',
+        footer: 'Data kesimpen otomatis di HP/browser lo. Rajin-rajin Export biar aman ya.',
+        relationLabels: { bareng: 'Bareng', buat: 'Buat', dari: 'Dari', sendiri: 'Sendiri' },
+        editTitle: 'Edit Catatan'
+      },
+      formal: {
+        subtitle: 'Pencatatan keuangan harian otomatis',
+        btnRules: 'Aturan',
+        btnExport: 'Export CSV',
+        demoBanner: 'Saat ini menampilkan <strong>data contoh</strong> agar Anda bisa langsung melihat cara kerjanya.',
+        btnClearDemo: 'Mulai dari kosong',
+        periodLabels: {
+          today: 'Menampilkan transaksi hari ini',
+          week: 'Menampilkan 7 hari terakhir',
+          month: 'Menampilkan bulan ini',
+          all: 'Menampilkan seluruh riwayat'
+        },
+        kpiBalance: 'Saldo Bersih',
+        kpiIncomeSub: (v) => `Pemasukan: ${v}`,
+        kpiExpense: 'Total Pengeluaran',
+        kpiCountSub: (n) => `${n} transaksi`,
+        kpiCash: 'Keluar · Cash',
+        kpiNonCash: 'Keluar · Non-Cash',
+        pctSub: (p) => `${p}% dari pengeluaran`,
+        chartCat: 'Pengeluaran per Kategori',
+        chartMethod: 'Metode Bayar (Cash vs Non-Cash)',
+        chartEmpty: 'Belum ada data pengeluaran',
+        historyTitle: 'Riwayat Transaksi',
+        deleteAll: 'Hapus Semua',
+        searchPlaceholder: 'Cari transaksi, kategori, orang...',
+        allTypes: 'Semua Jenis',
+        expenseLabel: 'Pengeluaran',
+        incomeLabel: 'Pemasukan',
+        allMethods: 'Semua Metode',
+        allCategories: 'Semua Kategori',
+        allPeople: 'Semua Orang',
+        soloOnly: 'Sendiri',
+        emptyTitle: 'Tidak ada transaksi ditemukan',
+        emptyHint: 'Ketik di kolom Input Cepat di bawah, contoh: <span class="font-medium text-slate-600">"makan siang bareng Budi cash 50k"</span>',
+        prevLabel: 'Terdeteksi:',
+        quickPlaceholder: 'Contoh: makan siang bareng Budi cash 50k',
+        btnSubmit: 'Catat',
+        trySample: 'Coba ketik:',
+        personPlaceholder: 'Nama orang (opsional)',
+        errEmpty: 'Ketik transaksi terlebih dahulu, contoh: "makan siang cash 50k".',
+        errNoAmount: 'Nominal belum terdeteksi. Tambahkan angka seperti "50k", "25rb", atau "1,5jt".',
+        toastSaved: (d, a, m, p) => `Tercatat: ${d} (${a} · ${m}${p ? ' · ' + p : ''})`,
+        toastDeleted: 'Transaksi dihapus.',
+        toastClearedDemo: 'Data contoh dihapus. Siap mencatat!',
+        toastEdited: 'Perubahan disimpan.',
+        footer: 'Data tersimpan otomatis di browser perangkat Anda. Gunakan Export CSV untuk cadangan.',
+        relationLabels: { bareng: 'Bersama', buat: 'Untuk', dari: 'Dari', sendiri: 'Sendiri' },
+        editTitle: 'Edit Transaksi'
+      }
+    };
 
     const CATEGORIES = [
       { id: 'Makan & Minum', color: '#f97316', bg: '#fff7ed', text: '#c2410c', emoji: '🍜' },
@@ -454,21 +588,21 @@
       'Pemasukan': [
         'gaji', 'bonus', 'thr', 'freelance', 'proyek', 'project', 'jualan', 'omset', 'komisi',
         'cashback', 'dividen', 'bunga', 'refund', 'pendapatan', 'pemasukan', 'honor', 'upah',
-        'dikasih', 'kiriman', 'income', 'terima', 'masuk', 'untung', 'profit', 'tip'
+        'dikasih', 'kiriman', 'income', 'terima', 'masuk', 'untung', 'profit', 'tip', 'gajian'
       ],
       'Makan & Minum': [
-        'makan siang', 'makan malam', 'makan pagi', 'sarapan', 'makan', 'minum', 'kopi',
+        'makan siang', 'makan malam', 'makan pagi', 'sarapan', 'makan', 'minum', 'kopi', 'ngopi',
         'coffee', 'cafe', 'kafe', 'lunch', 'dinner', 'breakfast', 'jajan', 'snack', 'bakso',
         'mie', 'ayam', 'nasi', 'warteg', 'padang', 'soto', 'sate', 'restoran', 'resto',
         'gofood', 'grabfood', 'shopeefood', 'teh', 'boba', 'es', 'kue', 'roti', 'galon',
-        'air minum', 'aqua', 'cemilan', 'martabak', 'burger', 'pizza', 'ramen', 'sushi', 'warung'
+        'air minum', 'aqua', 'cemilan', 'martabak', 'burger', 'pizza', 'ramen', 'sushi', 'warung', 'mam'
       ],
       'Belanja & Olshop': [
         'olshop', 'online shop', 'shopee', 'tokopedia', 'tokped', 'lazada', 'tiktok shop',
         'blibli', 'beli', 'belanja', 'baju', 'celana', 'sepatu', 'sandal', 'tas', 'skincare',
         'kosmetik', 'makeup', 'parfum', 'elektronik', 'gadget', 'hp', 'charger', 'supermarket',
         'minimarket', 'indomaret', 'alfamart', 'pasar', 'groceries', 'sembako', 'kebutuhan',
-        'sabun', 'shampoo', 'pasta gigi', 'baju', 'kaos', 'jaket', 'perlengkapan', 'paket'
+        'sabun', 'shampoo', 'pasta gigi', 'kaos', 'jaket', 'perlengkapan', 'paket', 'checkout', 'co'
       ],
       'Transportasi': [
         'bensin', 'pertalite', 'pertamax', 'solar', 'bbm', 'parkir', 'tol', 'etoll', 'e-toll',
@@ -488,9 +622,9 @@
       ],
       'Hiburan & Hobi': [
         'nonton', 'bioskop', 'xxi', 'cgv', 'cinepolis', 'game', 'topup', 'top up', 'steam',
-        'ml', 'pubg', 'valorant', 'liburan', 'wisata', 'jalan', 'nongkrong', 'gym', 'fitness',
+        'ml', 'pubg', 'valorant', 'liburan', 'wisata', 'jalan', 'nongkrong', 'healing', 'gym', 'fitness',
         'olahraga', 'badminton', 'futsal', 'buku', 'novel', 'komik', 'musik', 'konser', 'kado',
-        'hadiah', 'hiburan', 'hobi', 'staycation', 'hotel'
+        'hadiah', 'traktir', 'hiburan', 'hobi', 'staycation', 'hotel'
       ],
       'Pendidikan': [
         'kuliah', 'spp', 'ukt', 'sekolah', 'kursus', 'les', 'seminar', 'webinar', 'workshop',
@@ -520,31 +654,65 @@
       { pattern: /\b(cash|tunai|kontan|uang\s*pas|uang\s*cash|kertas|koin)\b/i, detail: 'Tunai' }
     ];
 
+    const PERSON_STOP_WORDS = new Set([
+      'cash', 'tunai', 'kontan', 'non', 'qris', 'transfer', 'tf', 'trf', 'gopay', 'ovo', 'dana',
+      'shopeepay', 'spay', 'bca', 'mandiri', 'bri', 'bni', 'jago', 'seabank', 'debit', 'kredit',
+      'cc', 'paylater', 'emoney', 'flazz', 'rp', 'k', 'rb', 'jt', 'juta', 'ribu', 'jam', 'pukul',
+      'tadi', 'kemarin', 'hari', 'ini', 'pagi', 'siang', 'sore', 'malam', 'subuh', 'di', 'ke',
+      'yang', 'yg', 'dan', 'atau', 'via', 'pakai', 'pake', 'dengan', 'bayar', 'beli', 'makan', 'minum'
+    ]);
+
     // =========================================================================
     // STATE
     // =========================================================================
     let transactions = [];
     let customRules = [];
     let currentPeriod = 'all';
+    let currentLang = 'genz';
     let isDemoActive = false;
     let confirmCallback = null;
     let categoryChartInstance = null;
     let methodChartInstance = null;
+    let lastExportCSV = '';
+    let lastExportTSV = '';
+
+    function t() {
+      return I18N[currentLang] || I18N.genz;
+    }
 
     // =========================================================================
     // UTILITIES
     // =========================================================================
     function getTodayISO() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getYesterdayISO() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function getCurrentTime() {
       const d = new Date();
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function getTimeOfDayLabel(timeStr) {
+      if (!timeStr) return '';
+      const h = parseInt(String(timeStr).split(':')[0], 10);
+      if (isNaN(h)) return '';
+      if (h >= 4 && h < 11) return 'Pagi';
+      if (h >= 11 && h < 15) return 'Siang';
+      if (h >= 15 && h < 18) return 'Sore';
+      return 'Malam';
+    }
+
+    function formatDetailedTime(timeStr) {
+      if (!timeStr) return '';
+      const label = getTimeOfDayLabel(timeStr);
+      return `${timeStr} WIB${label ? ' · ' + label : ''}`;
     }
 
     function formatRupiah(num) {
@@ -559,12 +727,9 @@
 
     function formatDateHeader(isoDate) {
       const today = getTodayISO();
+      const yesterday = getYesterdayISO();
       const d = new Date(isoDate + 'T00:00:00');
       if (isNaN(d.getTime())) return isoDate;
-
-      const yesterdayDate = new Date();
-      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-      const yesterdayISO = `${yesterdayDate.getFullYear()}-${String(yesterdayDate.getMonth() + 1).padStart(2, '0')}-${String(yesterdayDate.getDate()).padStart(2, '0')}`;
 
       const formatted = d.toLocaleDateString('id-ID', {
         weekday: 'long',
@@ -574,8 +739,15 @@
       });
 
       if (isoDate === today) return `Hari Ini · ${formatted}`;
-      if (isoDate === yesterdayISO) return `Kemarin · ${formatted}`;
+      if (isoDate === yesterday) return `Kemarin · ${formatted}`;
       return formatted;
+    }
+
+    function formatPersonBadge(relation, person) {
+      if (!person) return '';
+      const relLabel = t().relationLabels[relation] || (relation === 'buat' ? 'Buat' : relation === 'dari' ? 'Dari' : 'Bareng');
+      const icon = relation === 'buat' ? '🎁' : relation === 'dari' ? '📩' : '👥';
+      return `${icon} ${relLabel} ${person}`;
     }
 
     function escapeHtml(str) {
@@ -585,6 +757,10 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    function capitalizeWords(str) {
+      return String(str || '').trim().split(/\s+/).map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : '').join(' ');
     }
 
     function genId() {
@@ -599,13 +775,18 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.add('hidden');
-      }, 2600);
+      }, 2800);
     }
 
     // =========================================================================
     // STORAGE (sandbox-safe try/catch)
     // =========================================================================
     function loadState() {
+      try {
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang === 'genz' || savedLang === 'formal') currentLang = savedLang;
+      } catch (e) { currentLang = 'genz'; }
+
       try {
         const savedRules = localStorage.getItem(RULES_KEY);
         if (savedRules) customRules = JSON.parse(savedRules) || [];
@@ -629,20 +810,24 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
         localStorage.setItem(DEMO_FLAG_KEY, isDemoActive ? '1' : '0');
-      } catch (e) { /* ignore storage errors */ }
+      } catch (e) { /* ignore */ }
     }
 
     function saveRules() {
       try {
         localStorage.setItem(RULES_KEY, JSON.stringify(customRules));
-      } catch (e) { /* ignore storage errors */ }
+      } catch (e) { /* ignore */ }
+    }
+
+    function saveLang() {
+      try {
+        localStorage.setItem(LANG_KEY, currentLang);
+      } catch (e) { /* ignore */ }
     }
 
     function seedDemoData() {
       const today = getTodayISO();
-      const yDate = new Date();
-      yDate.setDate(yDate.getDate() - 1);
-      const yesterday = `${yDate.getFullYear()}-${String(yDate.getMonth() + 1).padStart(2, '0')}-${String(yDate.getDate()).padStart(2, '0')}`;
+      const yesterday = getYesterdayISO();
 
       transactions = [
         {
@@ -655,7 +840,9 @@
           method: 'Cash',
           methodDetail: 'Tunai',
           category: 'Makan & Minum',
-          raw: 'makan siang cash 50k'
+          relation: 'bareng',
+          person: 'Budi',
+          raw: 'makan siang bareng Budi cash 50k'
         },
         {
           id: genId(),
@@ -667,7 +854,9 @@
           method: 'Non-Cash',
           methodDetail: 'Non-Cash',
           category: 'Belanja & Olshop',
-          raw: 'olshop non cash 100k'
+          relation: 'buat',
+          person: 'Ani',
+          raw: 'olshop buat Ani non cash 100k'
         },
         {
           id: genId(),
@@ -679,6 +868,8 @@
           method: 'Cash',
           methodDetail: 'Tunai',
           category: 'Transportasi',
+          relation: 'sendiri',
+          person: '',
           raw: 'bensin cash 30k'
         },
         {
@@ -691,7 +882,9 @@
           method: 'Non-Cash',
           methodDetail: 'QRIS',
           category: 'Makan & Minum',
-          raw: 'kopi qris 25rb'
+          relation: 'bareng',
+          person: 'Raka',
+          raw: 'kopi sama Raka qris 25rb'
         }
       ];
       isDemoActive = true;
@@ -699,16 +892,88 @@
     }
 
     // =========================================================================
-    // SMART PARSER (Indonesian shorthand)
+    // SMART PARSER (Amount + Method + Time/Date + Person + Category)
     // =========================================================================
+    function parseTimeAndDate(raw) {
+      let time = null;
+      let date = null;
+      let matchedParts = [];
+
+      // Explicit time like "jam 14.30", "pukul 09:15", or standalone "15:30"
+      const explicitTimeMatch = raw.match(/(?:\b(?:jam|pukul|pkl)\s*)(\d{1,2})[.:](\d{2})\b/i)
+        || raw.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+      if (explicitTimeMatch) {
+        const hh = Math.min(23, Math.max(0, parseInt(explicitTimeMatch[1], 10)));
+        const mm = Math.min(59, Math.max(0, parseInt(explicitTimeMatch[2], 10)));
+        time = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+        matchedParts.push(explicitTimeMatch[0]);
+      } else {
+        // Time-of-day keywords only if user wrote "tadi ..." or explicit time word
+        if (/\b(tadi\s+subuh|subuh)\b/i.test(raw)) time = '05:00';
+        else if (/\b(tadi\s+pagi)\b/i.test(raw)) time = '08:00';
+        else if (/\b(tadi\s+siang)\b/i.test(raw)) time = '12:30';
+        else if (/\b(tadi\s+sore)\b/i.test(raw)) time = '16:30';
+        else if (/\b(tadi\s+malam|semalam|tadi\s+malem)\b/i.test(raw)) time = '20:00';
+      }
+
+      if (/\b(kemarin|kemaren|semalam)\b/i.test(raw)) {
+        date = getYesterdayISO();
+      }
+
+      return { time, date, matchedParts };
+    }
+
+    function parsePersonAndRelation(raw) {
+      // Check @Nama tag first
+      const atMatch = raw.match(/@([a-zA-Z0-9_]{2,24})/);
+      if (atMatch) {
+        return {
+          relation: 'bareng',
+          person: capitalizeWords(atMatch[1].replace(/_/g, ' ')),
+          matched: atMatch[0]
+        };
+      }
+
+      // Relation keyword patterns (longest phrase first)
+      const patterns = [
+        { relation: 'buat', regex: /\b(?:untuk|buat|traktir|beliin|bayarin|kirim ke|tf ke|utk|for)\s+([a-zA-Z][a-zA-Z0-9'.]*(?:\s+[a-zA-Z][a-zA-Z0-9'.]*)?)/i },
+        { relation: 'bareng', regex: /\b(?:bareng|sama|berdua|bertiga|sm|brg|with)\s+([a-zA-Z][a-zA-Z0-9'.]*(?:\s+[a-zA-Z][a-zA-Z0-9'.]*)?)/i },
+        { relation: 'dari', regex: /\b(?:dari|dr|from)\s+([a-zA-Z][a-zA-Z0-9'.]*(?:\s+[a-zA-Z][a-zA-Z0-9'.]*)?)/i }
+      ];
+
+      for (const p of patterns) {
+        const m = raw.match(p.regex);
+        if (m && m[1]) {
+          const words = m[1].trim().split(/\s+/);
+          const cleanWords = [];
+          for (const w of words) {
+            if (PERSON_STOP_WORDS.has(w.toLowerCase())) break;
+            cleanWords.push(w);
+          }
+          if (cleanWords.length > 0) {
+            const personName = capitalizeWords(cleanWords.join(' '));
+            const fullMatched = m[0].slice(0, m[0].toLowerCase().indexOf(m[1].toLowerCase()) + cleanWords.join(' ').length);
+            return {
+              relation: p.relation,
+              person: personName,
+              matched: fullMatched
+            };
+          }
+        }
+      }
+
+      return { relation: 'sendiri', person: '', matched: null };
+    }
+
     function parseAmountToken(rawStr) {
-      // Normalize comma decimals in suffix numbers like 1,5jt or 2.5k
-      // Match patterns like: "rp 50.000", "50k", "50rb", "1,5jt", "1.500.000", "100000"
+      // Mask out explicit time tokens like "14:30" or "jam 14.30" so hours aren't parsed as Rupiah amounts!
+      const masked = rawStr.replace(/(?:\b(?:jam|pukul|pkl)\s*)\d{1,2}[.:]\d{2}\b|\b([01]?\d|2[0-3]):[0-5]\d\b/gi, (m) => ' '.repeat(m.length));
+
       const regex = /(?:rp\.?\s*)?(\d+(?:[.,]\d+)*)\s*(juta|jt|ribu|rb|k|m)?\b/gi;
       let match;
       let best = null;
 
-      while ((match = regex.exec(rawStr)) !== null) {
+      while ((match = regex.exec(masked)) !== null) {
         const full = match[0];
         let numPart = match[1];
         const unit = (match[2] || '').toLowerCase();
@@ -719,17 +984,14 @@
 
         let value = 0;
         if (multiplier > 1) {
-          // Allow decimal separator with comma or dot (e.g. 1,5jt or 1.5k)
           const normalized = numPart.replace(',', '.');
           value = parseFloat(normalized) * multiplier;
         } else {
-          // Thousand separator handling: "50.000" or "50,000" -> 50000
           const cleaned = numPart.replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.');
           value = parseFloat(cleaned);
         }
 
         if (!isNaN(value) && value > 0) {
-          // Prioritize tokens with explicit unit/rp or larger value (last numeric amount usually wins in Indonesian notes)
           const hasExplicit = unit !== '' || /rp/i.test(full);
           if (!best || hasExplicit || (!best.hasExplicit && value >= best.value)) {
             best = {
@@ -749,10 +1011,13 @@
       const raw = (input || '').trim();
       if (!raw) return null;
 
-      // 1. Amount
+      // 1. Time & Date
+      const td = parseTimeAndDate(raw);
+
+      // 2. Amount
       const amt = parseAmountToken(raw);
 
-      // 2. Payment Method (check NON_CASH first so "non cash" isn't caught by "cash"!)
+      // 3. Payment Method (Non-Cash first!)
       let method = 'Cash';
       let methodDetail = 'Tunai';
       let matchedMethodStr = null;
@@ -778,7 +1043,21 @@
         }
       }
 
-      // 3. Clean description
+      // 4. Person & Relation (check manual override from extraOptionsRow too)
+      let personInfo = parsePersonAndRelation(raw);
+      const manualRel = document.getElementById('inputRelation')?.value || 'auto';
+      const manualPerson = (document.getElementById('inputPerson')?.value || '').trim();
+      if (manualPerson) {
+        personInfo = {
+          relation: manualRel === 'auto' ? (personInfo.relation !== 'sendiri' ? personInfo.relation : 'bareng') : manualRel,
+          person: capitalizeWords(manualPerson),
+          matched: personInfo.matched
+        };
+      } else if (manualRel !== 'auto') {
+        personInfo.relation = manualRel;
+      }
+
+      // 5. Clean description
       let desc = raw;
       if (amt) {
         desc = desc.slice(0, amt.index) + ' ' + desc.slice(amt.index + amt.length);
@@ -787,20 +1066,27 @@
         const esc = matchedMethodStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         desc = desc.replace(new RegExp(esc, 'i'), ' ');
       }
-      // Remove stray connectors like "via", "pakai", "pake", "dengan", "rp", "-", ","
-      desc = desc.replace(/\b(via|pakai|pake|dengan|dg|dgn|bayar|ke)\b/gi, ' ');
+      if (td.matchedParts.length > 0) {
+        for (const mp of td.matchedParts) {
+          const esc = mp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          desc = desc.replace(new RegExp(esc, 'i'), ' ');
+        }
+      }
+      if (personInfo.matched) {
+        const esc = personInfo.matched.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        desc = desc.replace(new RegExp(esc, 'i'), ' ');
+      }
+      desc = desc.replace(/\b(via|pakai|pake|dengan|dg|dgn|bayar|tadi|kemarin|kemaren)\b/gi, ' ');
       desc = desc.replace(/\s{2,}/g, ' ').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g, '').trim();
 
       if (!desc) desc = 'Transaksi';
-      // Capitalize first letter nicely
       desc = desc.charAt(0).toUpperCase() + desc.slice(1);
 
-      // 4. Category & Type detection (custom rules take precedence!)
+      // 6. Category & Type detection
       const searchLower = raw.toLowerCase();
       let category = 'Lainnya';
       let foundRule = false;
 
-      // Custom rules first
       for (const r of customRules) {
         const kw = (r.keyword || '').toLowerCase().trim();
         if (kw && searchLower.includes(kw)) {
@@ -810,12 +1096,10 @@
         }
       }
 
-      // Built-in rules (longest matching keyword wins for specificity, e.g. "makan siang" > "makan")
       if (!foundRule) {
         let bestLen = 0;
         for (const [catName, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
           for (const kw of keywords) {
-            // Check word boundary for short keywords (<= 3 chars) so "es" doesn't match "desain", "rs" doesn't match "kursus"
             let matched = false;
             if (kw.length <= 3) {
               const escKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -831,12 +1115,12 @@
         }
       }
 
-      // 5. Type (income if category is Pemasukan or explicit + prefix)
       const isIncome = category === 'Pemasukan' || /^\s*\+/.test(raw);
       const type = isIncome ? 'income' : 'expense';
-      if (type === 'income' && category === 'Lainnya') {
-        category = 'Pemasukan';
-      }
+      if (type === 'income' && category === 'Lainnya') category = 'Pemasukan';
+
+      const fallbackDate = document.getElementById('inputDate')?.value || getTodayISO();
+      const fallbackTime = document.getElementById('inputTime')?.value || getCurrentTime();
 
       return {
         raw,
@@ -846,18 +1130,43 @@
         methodDetail,
         category,
         type,
-        methodDetected: Boolean(matchedMethodStr)
+        methodDetected: Boolean(matchedMethodStr),
+        relation: personInfo.relation,
+        person: personInfo.person,
+        date: td.date || fallbackDate,
+        time: td.time || fallbackTime,
+        timeDetected: Boolean(td.time || td.date)
       };
     }
 
     // =========================================================================
-    // FILTERING & AGGREGATION
+    // FILTERING & PEOPLE LIST
     // =========================================================================
+    function getKnownPeople() {
+      const set = new Set();
+      for (const tx of transactions) {
+        if (tx.person && tx.person.trim()) set.add(tx.person.trim());
+      }
+      return Array.from(set).sort((a, b) => a.localeCompare(b));
+    }
+
+    function updatePeopleUI() {
+      const people = getKnownPeople();
+      const dl = document.getElementById('peopleDatalist');
+      dl.innerHTML = people.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+
+      const sel = document.getElementById('filterPerson');
+      const prev = sel.value || 'all';
+      sel.innerHTML = `<option value="all">${escapeHtml(t().allPeople)}</option>` +
+        `<option value="__solo__">👤 ${escapeHtml(t().soloOnly)}</option>` +
+        people.map(p => `<option value="${escapeHtml(p)}">👥 ${escapeHtml(p)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
     function isInPeriod(isoDate, period) {
       if (period === 'all') return true;
       const todayISO = getTodayISO();
       if (period === 'today') return isoDate === todayISO;
-
       const d = new Date(isoDate + 'T00:00:00');
       const now = new Date(todayISO + 'T00:00:00');
       if (period === 'week') {
@@ -879,14 +1188,17 @@
       const fType = document.getElementById('filterType').value;
       const fMethod = document.getElementById('filterMethod').value;
       const fCat = document.getElementById('filterCategory').value;
+      const fPerson = document.getElementById('filterPerson').value;
 
       return getPeriodTransactions()
-        .filter(t => {
-          if (fType !== 'all' && t.type !== fType) return false;
-          if (fMethod !== 'all' && t.method !== fMethod) return false;
-          if (fCat !== 'all' && t.category !== fCat) return false;
+        .filter(tx => {
+          if (fType !== 'all' && tx.type !== fType) return false;
+          if (fMethod !== 'all' && tx.method !== fMethod) return false;
+          if (fCat !== 'all' && tx.category !== fCat) return false;
+          if (fPerson === '__solo__' && tx.person) return false;
+          if (fPerson !== 'all' && fPerson !== '__solo__' && (tx.person || '').toLowerCase() !== fPerson.toLowerCase()) return false;
           if (q) {
-            const hay = `${t.description} ${t.category} ${t.method} ${t.methodDetail} ${t.raw || ''}`.toLowerCase();
+            const hay = `${tx.description} ${tx.category} ${tx.method} ${tx.methodDetail} ${tx.person || ''} ${tx.relation || ''} ${tx.raw || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -898,28 +1210,83 @@
     }
 
     // =========================================================================
-    // RENDERING
+    // RENDERING & I18N
     // =========================================================================
+    function applyLanguageUI() {
+      const L = t();
+      document.getElementById('headerSubtitle').textContent = L.subtitle;
+      document.getElementById('btnRulesLabel').textContent = L.btnRules;
+      document.getElementById('btnExportLabel').textContent = L.btnExport;
+      document.getElementById('demoBannerText').innerHTML = L.demoBanner;
+      document.getElementById('btnClearDemo').textContent = L.btnClearDemo;
+      document.getElementById('lblKpiBalance').textContent = L.kpiBalance;
+      document.getElementById('lblKpiExpense').textContent = L.kpiExpense;
+      document.getElementById('lblKpiCash').textContent = L.kpiCash;
+      document.getElementById('lblKpiNonCash').textContent = L.kpiNonCash;
+      document.getElementById('lblChartCat').textContent = L.chartCat;
+      document.getElementById('lblChartMethod').textContent = L.chartMethod;
+      document.getElementById('lblHistoryTitle').textContent = L.historyTitle;
+      document.getElementById('btnDeleteAll').textContent = L.deleteAll;
+      document.getElementById('searchInput').placeholder = L.searchPlaceholder;
+      document.getElementById('prevLabel').textContent = L.prevLabel;
+      document.getElementById('quickInput').placeholder = L.quickPlaceholder;
+      document.getElementById('btnSubmitLabel').textContent = L.btnSubmit;
+      document.getElementById('lblTrySample').textContent = L.trySample;
+      document.getElementById('inputPerson').placeholder = L.personPlaceholder;
+      document.getElementById('footerNote').textContent = L.footer;
+      document.getElementById('lblEditTitle').textContent = L.editTitle;
+
+      // Toggle button visual state
+      const gz = document.getElementById('langGenZ');
+      const fm = document.getElementById('langFormal');
+      gz.className = 'px-2 py-1 rounded-md text-[11px] font-semibold transition ' +
+        (currentLang === 'genz' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      fm.className = 'px-2 py-1 rounded-md text-[11px] font-semibold transition ' +
+        (currentLang === 'formal' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900');
+
+      // Filter select labels (keep selected values)
+      const ft = document.getElementById('filterType');
+      const ftVal = ft.value || 'all';
+      ft.innerHTML = `
+        <option value="all">${escapeHtml(L.allTypes)}</option>
+        <option value="expense">${escapeHtml(L.expenseLabel)}</option>
+        <option value="income">${escapeHtml(L.incomeLabel)}</option>
+      `;
+      ft.value = ftVal;
+
+      const fmeth = document.getElementById('filterMethod');
+      const fmethVal = fmeth.value || 'all';
+      fmeth.innerHTML = `
+        <option value="all">${escapeHtml(L.allMethods)}</option>
+        <option value="Cash">Cash</option>
+        <option value="Non-Cash">Non-Cash</option>
+      `;
+      fmeth.value = fmethVal;
+
+      const fc = document.getElementById('filterCategory');
+      const fcVal = fc.value || 'all';
+      fc.innerHTML = `<option value="all">${escapeHtml(L.allCategories)}</option>` +
+        CATEGORIES.map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.id)}</option>`).join('');
+      fc.value = fcVal;
+
+      updatePeopleUI();
+    }
+
     function renderAll() {
-      // Demo banner
+      applyLanguageUI();
+
+      const L = t();
       const demoBanner = document.getElementById('demoBanner');
       if (isDemoActive && transactions.length > 0) demoBanner.classList.remove('hidden');
       else demoBanner.classList.add('hidden');
 
-      // Period tabs
       document.querySelectorAll('.period-tab').forEach(btn => {
         const active = btn.dataset.period === currentPeriod;
         btn.className = 'period-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition ' +
           (active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
       });
 
-      const periodLabels = {
-        today: 'Menampilkan transaksi hari ini',
-        week: 'Menampilkan 7 hari terakhir',
-        month: 'Menampilkan bulan ini',
-        all: 'Menampilkan seluruh riwayat'
-      };
-      document.getElementById('periodLabel').textContent = periodLabels[currentPeriod] || '';
+      document.getElementById('periodLabel').textContent = L.periodLabels[currentPeriod] || '';
 
       const periodTx = getPeriodTransactions();
       let totalIncome = 0;
@@ -928,15 +1295,15 @@
       let nonCashExpense = 0;
       const catTotals = {};
 
-      for (const t of periodTx) {
-        const amt = Number(t.amount) || 0;
-        if (t.type === 'income') {
+      for (const tx of periodTx) {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'income') {
           totalIncome += amt;
         } else {
           totalExpense += amt;
-          if (t.method === 'Cash') cashExpense += amt;
+          if (tx.method === 'Cash') cashExpense += amt;
           else nonCashExpense += amt;
-          catTotals[t.category] = (catTotals[t.category] || 0) + amt;
+          catTotals[tx.category] = (catTotals[tx.category] || 0) + amt;
         }
       }
 
@@ -946,19 +1313,21 @@
 
       document.getElementById('kpiBalance').textContent = formatRupiah(balance);
       document.getElementById('kpiBalance').className = 'text-lg sm:text-2xl font-extrabold tabular-nums tracking-tight ' + (balance < 0 ? 'text-rose-600' : 'text-slate-900');
-      document.getElementById('kpiIncomeSub').textContent = `Pemasukan: ${formatRupiah(totalIncome)}`;
+      document.getElementById('kpiIncomeSub').textContent = L.kpiIncomeSub(formatRupiah(totalIncome));
       document.getElementById('kpiExpense').textContent = formatRupiah(totalExpense);
-      document.getElementById('kpiCountSub').textContent = `${periodTx.length} transaksi`;
+      document.getElementById('kpiCountSub').textContent = L.kpiCountSub(periodTx.length);
       document.getElementById('kpiCash').textContent = formatRupiah(cashExpense);
-      document.getElementById('kpiCashPct').textContent = `${cashPct}% dari pengeluaran`;
+      document.getElementById('kpiCashPct').textContent = L.pctSub(cashPct);
       document.getElementById('kpiNonCash').textContent = formatRupiah(nonCashExpense);
-      document.getElementById('kpiNonCashPct').textContent = `${nonCashPct}% dari pengeluaran`;
+      document.getElementById('kpiNonCashPct').textContent = L.pctSub(nonCashPct);
 
       renderCharts(catTotals, cashExpense, nonCashExpense, totalExpense);
       renderList();
+      updateLivePreview();
     }
 
     function renderCharts(catTotals, cashExpense, nonCashExpense, totalExpense) {
+      const L = t();
       document.getElementById('chartCatTotal').textContent = formatRupiah(totalExpense);
       document.getElementById('chartMethodTotal').textContent = formatRupiah(totalExpense);
 
@@ -973,7 +1342,6 @@
         return;
       }
 
-      // 1. Category Doughnut
       const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       if (categoryChartInstance) {
         categoryChartInstance.destroy();
@@ -981,6 +1349,7 @@
       }
 
       if (catEntries.length === 0) {
+        catEmpty.textContent = L.chartEmpty;
         catEmpty.classList.remove('hidden');
       } else {
         catEmpty.classList.add('hidden');
@@ -1003,13 +1372,7 @@
             plugins: {
               legend: {
                 position: 'right',
-                labels: {
-                  boxWidth: 10,
-                  boxHeight: 10,
-                  padding: 10,
-                  font: { family: 'Inter', size: 11 },
-                  color: '#334155'
-                }
+                labels: { boxWidth: 10, boxHeight: 10, padding: 10, font: { family: 'Inter', size: 11 }, color: '#334155' }
               },
               tooltip: {
                 callbacks: {
@@ -1025,13 +1388,13 @@
         });
       }
 
-      // 2. Payment Method Bar Chart
       if (methodChartInstance) {
         methodChartInstance.destroy();
         methodChartInstance = null;
       }
 
       if (totalExpense <= 0) {
+        methodEmpty.textContent = L.chartEmpty;
         methodEmpty.classList.remove('hidden');
       } else {
         methodEmpty.classList.add('hidden');
@@ -1064,10 +1427,7 @@
               }
             },
             scales: {
-              x: {
-                grid: { display: false },
-                ticks: { font: { family: 'Inter', size: 12, weight: '600' }, color: '#334155' }
-              },
+              x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 12, weight: '600' }, color: '#334155' } },
               y: {
                 beginAtZero: true,
                 grid: { color: '#f1f5f9' },
@@ -1088,6 +1448,7 @@
     }
 
     function renderList() {
+      const L = t();
       const container = document.getElementById('transactionList');
       const items = getFilteredTransactions();
 
@@ -1095,14 +1456,13 @@
         container.innerHTML = `
           <div class="px-6 py-12 text-center space-y-2">
             <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">🧾</div>
-            <p class="text-sm font-medium text-slate-600">Tidak ada transaksi ditemukan</p>
-            <p class="text-xs text-slate-400">Ketik di kolom Input Cepat di atas, misalnya <span class="font-medium text-slate-600">"makan siang cash 50k"</span>.</p>
+            <p class="text-sm font-medium text-slate-600">${escapeHtml(L.emptyTitle)}</p>
+            <p class="text-xs text-slate-400">${L.emptyHint}</p>
           </div>
         `;
         return;
       }
 
-      // Group by date
       const groups = {};
       for (const tx of items) {
         if (!groups[tx.date]) groups[tx.date] = [];
@@ -1111,8 +1471,8 @@
 
       const htmlParts = [];
       for (const [date, txs] of Object.entries(groups)) {
-        const dayExpense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-        const dayIncome = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const dayExpense = txs.filter(tx => tx.type === 'expense').reduce((s, tx) => s + Number(tx.amount || 0), 0);
+        const dayIncome = txs.filter(tx => tx.type === 'income').reduce((s, tx) => s + Number(tx.amount || 0), 0);
 
         htmlParts.push(`
           <div class="bg-slate-50/90 px-4 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-semibold text-slate-600 sticky top-0 z-10 border-b border-slate-100">
@@ -1124,47 +1484,50 @@
           </div>
         `);
 
-        for (const t of txs) {
-          const cat = getCategoryMeta(t.category);
-          const isInc = t.type === 'income';
-          const isCash = t.method === 'Cash';
+        for (const tx of txs) {
+          const cat = getCategoryMeta(tx.category);
+          const isInc = tx.type === 'income';
+          const isCash = tx.method === 'Cash';
           const methodBadgeClass = isCash
             ? 'bg-amber-50 text-amber-700 border-amber-200'
             : 'bg-indigo-50 text-indigo-700 border-indigo-200';
-          const methodLabel = t.methodDetail && t.methodDetail !== t.method && t.methodDetail !== 'Tunai'
-            ? `${t.method} · ${t.methodDetail}`
-            : t.method;
+          const methodLabel = tx.methodDetail && tx.methodDetail !== tx.method && tx.methodDetail !== 'Tunai'
+            ? `${tx.method} · ${tx.methodDetail}`
+            : tx.method;
+          const personBadge = tx.person ? formatPersonBadge(tx.relation || 'bareng', tx.person) : '';
+          const timeText = formatDetailedTime(tx.time);
 
           htmlParts.push(`
-            <div class="px-4 sm:px-5 py-3 flex items-center gap-3 hover:bg-slate-50/80 transition group" data-id="${escapeHtml(t.id)}">
+            <div class="px-4 sm:px-5 py-3 flex items-center gap-3 hover:bg-slate-50/80 transition group" data-id="${escapeHtml(tx.id)}">
               <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0" style="background-color:${cat.bg}">
                 ${cat.emoji}
               </div>
 
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2">
-                  <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(t.description)}</p>
-                  <span class="text-[11px] text-slate-400 shrink-0 tabular-nums">${escapeHtml(t.time || '')}</span>
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(tx.description)}</p>
+                  <span class="text-[11px] text-sky-700 font-medium tabular-nums shrink-0">${escapeHtml(timeText)}</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 mt-1">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium border ${methodBadgeClass}">
                     ${escapeHtml(methodLabel)}
                   </span>
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium" style="background-color:${cat.bg};color:${cat.text}">
-                    ${escapeHtml(t.category)}
+                    ${escapeHtml(tx.category)}
                   </span>
+                  ${personBadge ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-violet-50 text-violet-700 border border-violet-200">${escapeHtml(personBadge)}</span>` : ''}
                 </div>
               </div>
 
-              <div class="text-right shrink-0 flex items-center gap-2 sm:gap-3">
+              <div class="text-right shrink-0 flex items-center gap-1.5 sm:gap-3">
                 <p class="text-sm sm:text-base font-bold tabular-nums ${isInc ? 'text-emerald-600' : 'text-slate-900'}">
-                  ${isInc ? '+' : '-'}${formatRupiah(t.amount)}
+                  ${isInc ? '+' : '-'}${formatRupiah(tx.amount)}
                 </p>
-                <div class="flex items-center gap-1 sm:opacity-60 sm:group-hover:opacity-100 transition">
-                  <button type="button" data-action="edit" data-id="${escapeHtml(t.id)}" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition">
+                <div class="flex items-center gap-0.5 sm:opacity-60 sm:group-hover:opacity-100 transition">
+                  <button type="button" data-action="edit" data-id="${escapeHtml(tx.id)}" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
                   </button>
-                  <button type="button" data-action="delete" data-id="${escapeHtml(t.id)}" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <button type="button" data-action="delete" data-id="${escapeHtml(tx.id)}" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                   </button>
                 </div>
@@ -1201,20 +1564,20 @@
 
       const prevType = document.getElementById('prevType');
       if (parsed.type === 'income') {
-        prevType.textContent = 'Pemasukan';
-        prevType.className = 'px-2.5 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-800';
+        prevType.textContent = t().incomeLabel;
+        prevType.className = 'px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800';
       } else {
-        prevType.textContent = 'Pengeluaran';
-        prevType.className = 'px-2.5 py-1 rounded-full font-semibold bg-rose-100 text-rose-800';
+        prevType.textContent = t().expenseLabel;
+        prevType.className = 'px-2 py-0.5 rounded-full font-semibold bg-rose-100 text-rose-800';
       }
 
       const prevAmount = document.getElementById('prevAmount');
       if (parsed.amount) {
         prevAmount.textContent = formatRupiah(parsed.amount);
-        prevAmount.className = 'px-2.5 py-1 rounded-full font-bold tabular-nums bg-white border border-slate-200 text-slate-900';
+        prevAmount.className = 'px-2 py-0.5 rounded-full font-bold tabular-nums bg-white border border-slate-200 text-slate-900';
       } else {
-        prevAmount.textContent = 'Nominal belum terdeteksi';
-        prevAmount.className = 'px-2.5 py-1 rounded-full font-semibold bg-amber-100 text-amber-800';
+        prevAmount.textContent = 'Nominal?';
+        prevAmount.className = 'px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800';
       }
 
       const prevMethod = document.getElementById('prevMethod');
@@ -1222,7 +1585,7 @@
         ? `${parsed.method} · ${parsed.methodDetail}`
         : `${parsed.method}${parsed.methodDetected ? '' : ' (default)'}`;
       prevMethod.textContent = methodLabel;
-      prevMethod.className = 'px-2.5 py-1 rounded-full font-semibold ' +
+      prevMethod.className = 'px-2 py-0.5 rounded-full font-semibold ' +
         (parsed.method === 'Cash' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800');
 
       const catMeta = getCategoryMeta(parsed.category);
@@ -1232,20 +1595,22 @@
       prevCategory.style.color = catMeta.text;
       prevCategory.style.borderColor = 'transparent';
 
+      const prevPerson = document.getElementById('prevPerson');
+      if (parsed.person) {
+        prevPerson.textContent = formatPersonBadge(parsed.relation, parsed.person);
+        prevPerson.classList.remove('hidden');
+      } else {
+        prevPerson.classList.add('hidden');
+      }
+
+      document.getElementById('prevTime').textContent = formatDetailedTime(parsed.time);
       document.getElementById('prevDesc').textContent = `"${parsed.description}"`;
     }
 
-    function populateCategorySelects() {
-      const filterSel = document.getElementById('filterCategory');
-      const editSel = document.getElementById('editCategory');
-      const ruleSel = document.getElementById('ruleCategory');
-
-      filterSel.innerHTML = '<option value="all">Semua Kategori</option>' +
-        CATEGORIES.map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.id)}</option>`).join('');
-
+    function populateStaticSelects() {
       const opts = CATEGORIES.map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.id)}</option>`).join('');
-      editSel.innerHTML = opts;
-      ruleSel.innerHTML = opts;
+      document.getElementById('editCategory').innerHTML = opts;
+      document.getElementById('ruleCategory').innerHTML = opts;
     }
 
     function renderRulesModal() {
@@ -1279,7 +1644,7 @@
     }
 
     // =========================================================================
-    // MODALS & ACTIONS
+    // MODALS & EXPORT
     // =========================================================================
     function openConfirm(title, desc, onOk) {
       document.getElementById('confirmTitle').textContent = title;
@@ -1294,16 +1659,19 @@
     }
 
     function openEditModal(id) {
-      const tx = transactions.find(t => t.id === id);
+      const tx = transactions.find(x => x.id === id);
       if (!tx) return;
       document.getElementById('editId').value = tx.id;
       document.getElementById('editType').value = tx.type;
       document.getElementById('editAmount').value = tx.amount;
       document.getElementById('editDesc').value = tx.description;
+      document.getElementById('editRelation').value = tx.relation || 'sendiri';
+      document.getElementById('editPerson').value = tx.person || '';
       document.getElementById('editMethod').value = tx.method;
       document.getElementById('editMethodDetail').value = tx.methodDetail || '';
       document.getElementById('editCategory').value = tx.category;
       document.getElementById('editDate').value = tx.date;
+      document.getElementById('editTime').value = tx.time || getCurrentTime();
       document.getElementById('editModal').classList.remove('hidden');
     }
 
@@ -1311,22 +1679,22 @@
       document.getElementById('editModal').classList.add('hidden');
     }
 
-    let lastExportCSV = '';
-    let lastExportTSV = '';
-
     function buildExportData() {
       const items = getFilteredTransactions();
-      const headers = ['Tanggal', 'Waktu', 'Jenis', 'Deskripsi', 'Kategori', 'Metode Bayar', 'Detail Metode', 'Nominal (Rp)', 'Input Asli'];
-      const rawRows = items.map(t => [
-        t.date,
-        t.time || '',
-        t.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
-        t.description,
-        t.category,
-        t.method,
-        t.methodDetail || '',
-        t.amount,
-        t.raw || ''
+      const headers = ['Tanggal', 'Waktu', 'Sesi Waktu', 'Jenis', 'Deskripsi', 'Kategori', 'Metode Bayar', 'Detail Metode', 'Relasi Orang', 'Nama Orang', 'Nominal (Rp)', 'Input Asli'];
+      const rawRows = items.map(tx => [
+        tx.date,
+        tx.time || '',
+        getTimeOfDayLabel(tx.time),
+        tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+        tx.description,
+        tx.category,
+        tx.method,
+        tx.methodDetail || '',
+        tx.person ? (tx.relation || 'bareng') : 'sendiri',
+        tx.person || '',
+        tx.amount,
+        tx.raw || ''
       ]);
       const csvRows = rawRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       const tsvRows = rawRows.map(r => r.map(v => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t'));
@@ -1393,13 +1761,41 @@
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('inputDate').value = getTodayISO();
-      populateCategorySelects();
+      document.getElementById('inputTime').value = getCurrentTime();
+      populateStaticSelects();
       loadState();
       renderAll();
+
+      // Language Switcher
+      document.getElementById('langGenZ').addEventListener('click', () => {
+        currentLang = 'genz';
+        saveLang();
+        renderAll();
+        showToast('Mode Santai (Gen Z) aktif! Gas catat~');
+      });
+      document.getElementById('langFormal').addEventListener('click', () => {
+        currentLang = 'formal';
+        saveLang();
+        renderAll();
+        showToast('Mode Formal diaktifkan.');
+      });
+
+      // Toggle extra options row (date, time, relation, person)
+      document.getElementById('btnToggleOptions').addEventListener('click', () => {
+        const row = document.getElementById('extraOptionsRow');
+        row.classList.toggle('hidden');
+        if (!row.classList.contains('hidden')) {
+          document.getElementById('inputTime').value = document.getElementById('inputTime').value || getCurrentTime();
+        }
+      });
 
       // Quick input live preview
       const quickInput = document.getElementById('quickInput');
       quickInput.addEventListener('input', updateLivePreview);
+      ['inputDate', 'inputTime', 'inputRelation', 'inputPerson'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateLivePreview);
+        document.getElementById(id).addEventListener('change', updateLivePreview);
+      });
 
       document.getElementById('btnClearInput').addEventListener('click', () => {
         quickInput.value = '';
@@ -1413,30 +1809,31 @@
         const val = quickInput.value.trim();
         const err = document.getElementById('inputError');
         if (!val) {
-          err.textContent = 'Ketik transaksi dulu, contoh: "makan siang cash 50k".';
+          err.textContent = t().errEmpty;
           err.classList.remove('hidden');
           quickInput.focus();
           return;
         }
         const parsed = parseSmartInput(val);
         if (!parsed || !parsed.amount) {
-          err.textContent = 'Nominal belum terdeteksi. Tambahkan angka seperti "50k", "25rb", "100.000", atau "1,5jt".';
+          err.textContent = t().errNoAmount;
           err.classList.remove('hidden');
           quickInput.focus();
           return;
         }
 
-        const dateVal = document.getElementById('inputDate').value || getTodayISO();
         const tx = {
           id: genId(),
-          date: dateVal,
-          time: getCurrentTime(),
+          date: parsed.date || getTodayISO(),
+          time: parsed.timeDetected ? parsed.time : (document.getElementById('inputTime').value || getCurrentTime()),
           type: parsed.type,
           description: parsed.description,
           amount: parsed.amount,
           method: parsed.method,
           methodDetail: parsed.methodDetail,
           category: parsed.category,
+          relation: parsed.person ? parsed.relation : 'sendiri',
+          person: parsed.person || '',
           raw: parsed.raw
         };
 
@@ -1445,9 +1842,14 @@
         saveState();
 
         quickInput.value = '';
+        document.getElementById('inputPerson').value = '';
+        document.getElementById('inputRelation').value = 'auto';
+        document.getElementById('inputTime').value = getCurrentTime();
         updateLivePreview();
         renderAll();
-        showToast(`Tercatat: ${tx.description} (${formatRupiah(tx.amount)} · ${tx.method})`);
+
+        const pLabel = tx.person ? formatPersonBadge(tx.relation, tx.person) : '';
+        showToast(t().toastSaved(tx.description, formatRupiah(tx.amount), tx.method, pLabel));
       });
 
       // Sample chips
@@ -1465,7 +1867,7 @@
         isDemoActive = false;
         saveState();
         renderAll();
-        showToast('Data contoh dihapus. Siap mencatat!');
+        showToast(t().toastClearedDemo);
       });
 
       // Period tabs
@@ -1477,7 +1879,7 @@
       });
 
       // Filters
-      ['searchInput', 'filterType', 'filterMethod', 'filterCategory'].forEach(id => {
+      ['searchInput', 'filterType', 'filterMethod', 'filterCategory', 'filterPerson'].forEach(id => {
         document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', renderList);
       });
 
@@ -1490,16 +1892,16 @@
         if (action === 'edit') {
           openEditModal(id);
         } else if (action === 'delete') {
-          const tx = transactions.find(t => t.id === id);
+          const tx = transactions.find(x => x.id === id);
           if (!tx) return;
           openConfirm(
-            'Hapus Transaksi?',
-            `"${tx.description}" sebesar ${formatRupiah(tx.amount)} akan dihapus permanen.`,
+            currentLang === 'genz' ? 'Yakin mau hapus?' : 'Hapus Transaksi?',
+            `"${tx.description}" sebesar ${formatRupiah(tx.amount)} bakal dihapus permanen.`,
             () => {
-              transactions = transactions.filter(t => t.id !== id);
+              transactions = transactions.filter(x => x.id !== id);
               saveState();
               renderAll();
-              showToast('Transaksi dihapus.');
+              showToast(t().toastDeleted);
             }
           );
         }
@@ -1513,13 +1915,13 @@
         }
         openConfirm(
           'Hapus Semua Transaksi?',
-          `Seluruh ${transactions.length} transaksi akan dihapus dari browser Anda. Pertimbangkan Export CSV terlebih dahulu.`,
+          `Seluruh ${transactions.length} catatan bakal dihapus dari browser. Jangan lupa Export dulu kalau perlu.`,
           () => {
             transactions = [];
             isDemoActive = false;
             saveState();
             renderAll();
-            showToast('Semua transaksi telah dihapus.');
+            showToast(t().toastDeleted);
           }
         );
       });
@@ -1551,7 +1953,7 @@
       document.getElementById('editForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const id = document.getElementById('editId').value;
-        const idx = transactions.findIndex(t => t.id === id);
+        const idx = transactions.findIndex(x => x.id === id);
         if (idx === -1) return;
 
         const amt = Math.round(Number(document.getElementById('editAmount').value));
@@ -1559,22 +1961,27 @@
 
         const method = document.getElementById('editMethod').value;
         const detail = document.getElementById('editMethodDetail').value.trim();
+        const person = document.getElementById('editPerson').value.trim();
+        const relation = person ? document.getElementById('editRelation').value : 'sendiri';
 
         transactions[idx] = {
           ...transactions[idx],
           type: document.getElementById('editType').value,
           amount: amt,
           description: document.getElementById('editDesc').value.trim() || 'Transaksi',
+          relation: relation === 'sendiri' && person ? 'bareng' : relation,
+          person: capitalizeWords(person),
           method,
           methodDetail: detail || (method === 'Cash' ? 'Tunai' : 'Non-Cash'),
           category: document.getElementById('editCategory').value,
-          date: document.getElementById('editDate').value
+          date: document.getElementById('editDate').value,
+          time: document.getElementById('editTime').value || getCurrentTime()
         };
 
         saveState();
         closeEditModal();
         renderAll();
-        showToast('Perubahan disimpan.');
+        showToast(t().toastEdited);
       });
 
       // Rules Modal events
@@ -1599,7 +2006,7 @@
         document.getElementById('ruleKeyword').value = '';
         renderRulesModal();
         updateLivePreview();
-        showToast(`Aturan ditambahkan: "${kw}" → ${cat}`);
+        showToast(`Aturan ditambah: "${kw}" → ${cat}`);
       });
       document.getElementById('customRulesList').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-del-rule]');

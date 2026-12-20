@@ -496,19 +496,83 @@
     </div>
   </div>
 
-  <!-- Export CSV Modal (fallback & preview) -->
+  <!-- Export & Backup/Restore Modal -->
   <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 modal-fade">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-sm sm:text-base font-bold text-slate-900">Export Data CSV</h3>
-          <p class="text-xs text-slate-500">Unduh file CSV atau salin langsung ke Excel / Google Sheets.</p>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Simpan, Export & Pindah HP</h3>
+          <p class="text-xs text-slate-500">Cadangkan seluruh data ke JSON atau export laporan ke CSV.</p>
         </div>
         <button id="closeExportModal" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="p-5 space-y-3 overflow-y-auto">
+
+      <!-- Tabs -->
+      <div class="px-5 pt-3">
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 gap-1" role="tablist">
+          <button id="tabBackup" type="button" class="py-1.5 px-3 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm">📦 Backup / Pindah HP</button>
+          <button id="tabCSV" type="button" class="py-1.5 px-3 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">📊 Export CSV (Excel)</button>
+        </div>
+      </div>
+
+      <!-- Backup / Restore Panel -->
+      <div id="panelBackup" class="p-5 space-y-4 overflow-y-auto">
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs text-emerald-900 space-y-0.5">
+          <p id="backupSummary" class="font-semibold"></p>
+          <p id="backupLastInfo" class="text-[11px] text-emerald-700"></p>
+        </div>
+
+        <!-- Export JSON -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">1. Simpan / Ekspor Penyimpanan</h4>
+          <p class="text-[11px] text-slate-500">Berisi seluruh riwayat transaksi, status hutang/piutang, aturan kata kunci kustom, dan preferensi bahasa.</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnDownloadBackup" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">
+              Unduh Backup (.json)
+            </button>
+            <button id="btnCopyBackup" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+              Salin Kode Backup
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">Tips: Kalau unduh file tertahan di pratinjau, klik <strong>Salin Kode Backup</strong> lalu simpan di WhatsApp / Notes / Telegram.</p>
+        </div>
+
+        <!-- Import / Extract JSON -->
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">2. Ekstrak / Pulihkan di Perangkat Baru</h4>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="importFileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+              Pilih File .json
+            </label>
+            <input id="importFileInput" type="file" accept=".json,application/json,text/plain" class="hidden" />
+            <span id="importFileName" class="text-[11px] text-slate-500 truncate max-w-[180px]">Atau tempel kode backup di bawah</span>
+          </div>
+
+          <textarea id="importTextarea" rows="5" placeholder='Tempel isi kode backup JSON di sini (dimulai dengan {"app":"CatatUang"...)' class="w-full p-2.5 text-[11px] font-mono rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 text-xs text-slate-700">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="importMode" value="merge" checked class="text-emerald-600 focus:ring-emerald-500" />
+                <span>Gabungkan</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="importMode" value="replace" class="text-rose-600 focus:ring-rose-500" />
+                <span>Ganti semua</span>
+              </label>
+            </div>
+            <button id="btnExtractBackup" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">
+              Ekstrak Data
+            </button>
+          </div>
+          <p id="importError" class="hidden text-xs text-rose-600 font-medium"></p>
+        </div>
+      </div>
+
+      <!-- CSV Panel -->
+      <div id="panelCSV" class="hidden p-5 space-y-3 overflow-y-auto">
         <p id="exportInfo" class="text-xs text-slate-600"></p>
         <textarea id="exportTextarea" readonly rows="8" class="w-full p-3 text-xs font-mono rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></textarea>
         <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
@@ -546,12 +610,13 @@
     const RULES_KEY = 'catatuang_v1_custom_rules';
     const DEMO_FLAG_KEY = 'catatuang_v1_demo_active';
     const LANG_KEY = 'catatuang_v1_lang';
+    const LAST_BACKUP_KEY = 'catatuang_v1_last_backup';
 
     const I18N = {
       genz: {
         subtitle: 'Catetin duit lo biar gak boncos',
         btnRules: 'Aturan',
-        btnExport: 'Export',
+        btnExport: 'Simpan', 
         demoBanner: 'Ini masih <strong>data contoh</strong> ya, biar lo kebayang cara kerjanya.',
         btnClearDemo: 'Bersihin contoh',
         periodLabels: {
@@ -609,7 +674,7 @@
       formal: {
         subtitle: 'Pencatatan keuangan harian otomatis',
         btnRules: 'Aturan',
-        btnExport: 'Export CSV',
+        btnExport: 'Backup / Export',
         demoBanner: 'Saat ini menampilkan <strong>data contoh</strong> agar Anda bisa langsung melihat cara kerjanya.',
         btnClearDemo: 'Mulai dari kosong',
         periodLabels: {
@@ -2020,14 +2085,16 @@
 
     function copyTextSafe(text, successMsg) {
       const fallbackCopy = () => {
-        const ta = document.getElementById('exportTextarea');
-        const prev = ta.value;
-        ta.value = text;
-        ta.focus();
-        ta.select();
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
         let ok = false;
         try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-        ta.value = prev;
+        document.body.removeChild(temp);
         if (ok) showToast(successMsg);
         else showToast('Gagal menyalin otomatis. Pilih teks lalu tekan Ctrl+C.');
       };
@@ -2056,16 +2123,212 @@
       }
     }
 
-    function exportCSV() {
-      const data = buildExportData();
-      if (data.count === 0) {
-        showToast('Tidak ada data untuk diexport.');
+    function buildBackupPayload() {
+      return {
+        app: 'CatatUang',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        lang: currentLang,
+        customRules,
+        transactions
+      };
+    }
+
+    function markBackupSaved() {
+      try {
+        localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString());
+      } catch (e) { /* ignore */ }
+      updateBackupStatusUI();
+    }
+
+    function updateBackupStatusUI() {
+      const sumEl = document.getElementById('backupSummary');
+      const lastEl = document.getElementById('backupLastInfo');
+      if (!sumEl || !lastEl) return;
+      sumEl.textContent = `Penyimpanan saat ini: ${transactions.length} transaksi & ${customRules.length} aturan kustom.`;
+      try {
+        const last = localStorage.getItem(LAST_BACKUP_KEY);
+        if (last) {
+          const d = new Date(last);
+          const fmt = d.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          lastEl.textContent = `Cadangan terakhir: ${fmt} WIB`;
+        } else {
+          lastEl.textContent = 'Belum pernah dicadangkan di perangkat ini.';
+        }
+      } catch (e) {
+        lastEl.textContent = 'Siap dicadangkan kapan saja.';
+      }
+    }
+
+    function switchExportTab(tab) {
+      const tb = document.getElementById('tabBackup');
+      const tc = document.getElementById('tabCSV');
+      const pb = document.getElementById('panelBackup');
+      const pc = document.getElementById('panelCSV');
+      const activeCls = 'py-1.5 px-3 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm';
+      const idleCls = 'py-1.5 px-3 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+
+      if (tab === 'csv') {
+        tb.className = idleCls;
+        tc.className = activeCls;
+        pb.classList.add('hidden');
+        pc.classList.remove('hidden');
+      } else {
+        tb.className = activeCls;
+        tc.className = idleCls;
+        pb.classList.remove('hidden');
+        pc.classList.add('hidden');
+      }
+    }
+
+    function downloadBackupJSON() {
+      const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
+      try {
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `catatuang_backup_${getTodayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        markBackupSaved();
+        showToast('Mencoba mengunduh backup .json… Jika tertahan, pakai tombol Salin Kode Backup.');
+      } catch (e) {
+        showToast('Unduhan diblokir di pratinjau. Klik Salin Kode Backup saja.');
+      }
+    }
+
+    function copyBackupJSON() {
+      const jsonStr = JSON.stringify(buildBackupPayload());
+      copyTextSafe(jsonStr, 'Kode backup JSON tersalin! Simpan di Notes/WhatsApp.');
+      markBackupSaved();
+    }
+
+    function normalizeImportedTx(tx) {
+      if (!tx || typeof tx !== 'object') return null;
+      const amount = Math.round(Number(tx.amount) || 0);
+      if (amount <= 0) return null;
+      return {
+        id: typeof tx.id === 'string' && tx.id ? tx.id : genId(),
+        date: typeof tx.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(tx.date) ? tx.date : getTodayISO(),
+        time: typeof tx.time === 'string' && tx.time ? tx.time : getCurrentTime(),
+        type: tx.type === 'income' ? 'income' : 'expense',
+        description: String(tx.description || 'Transaksi').trim(),
+        amount,
+        method: tx.method === 'Non-Cash' ? 'Non-Cash' : 'Cash',
+        methodDetail: String(tx.methodDetail || (tx.method === 'Non-Cash' ? 'Non-Cash' : 'Tunai')),
+        category: CATEGORIES.some(c => c.id === tx.category) ? tx.category : 'Lainnya',
+        relation: ['sendiri', 'bareng', 'buat', 'dari'].includes(tx.relation) ? tx.relation : (tx.person ? 'bareng' : 'sendiri'),
+        person: String(tx.person || '').trim(),
+        debtStatus: (tx.category === 'Hutang' || tx.category === 'Piutang') ? (tx.debtStatus === 'paid' ? 'paid' : 'unpaid') : null,
+        paidAt: tx.paidAt || null,
+        raw: String(tx.raw || '')
+      };
+    }
+
+    function extractBackupFromText(rawText) {
+      const errEl = document.getElementById('importError');
+      errEl.classList.add('hidden');
+      const trimmed = (rawText || '').trim();
+      if (!trimmed) {
+        errEl.textContent = 'Pilih file .json atau tempel kode backup terlebih dahulu.';
+        errEl.classList.remove('hidden');
         return;
       }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch (e) {
+        errEl.textContent = 'Format kode backup tidak valid (bukan JSON yang benar). Pastikan seluruh kode tersalin utuh.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const incomingArr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.transactions) ? parsed.transactions : null);
+      if (!incomingArr) {
+        errEl.textContent = 'Data backup tidak memiliki daftar transaksi CatatUang yang valid.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const validTx = incomingArr.map(normalizeImportedTx).filter(Boolean);
+      const incomingRules = Array.isArray(parsed.customRules)
+        ? parsed.customRules.filter(r => r && typeof r.keyword === 'string' && typeof r.category === 'string')
+        : [];
+      const mode = document.querySelector('input[name="importMode"]:checked')?.value || 'merge';
+
+      const doApply = () => {
+        if (mode === 'replace') {
+          transactions = validTx;
+          if (incomingRules.length > 0) customRules = incomingRules;
+          if (parsed.lang === 'genz' || parsed.lang === 'formal') {
+            currentLang = parsed.lang;
+            saveLang();
+          }
+          isDemoActive = false;
+          saveState();
+          saveRules();
+          renderAll();
+          document.getElementById('importTextarea').value = '';
+          document.getElementById('importFileName').textContent = 'Atau tempel kode backup di bawah';
+          document.getElementById('exportModal').classList.add('hidden');
+          showToast(`Berhasil memulihkan ${validTx.length} transaksi!`);
+        } else {
+          // Merge without duplicate IDs
+          const existingIds = new Set(transactions.map(x => x.id));
+          let addedCount = 0;
+          for (const tx of validTx) {
+            if (!existingIds.has(tx.id)) {
+              transactions.push(tx);
+              existingIds.add(tx.id);
+              addedCount++;
+            }
+          }
+          // Merge custom rules
+          const existingKws = new Set(customRules.map(r => r.keyword.toLowerCase()));
+          for (const r of incomingRules) {
+            const kw = r.keyword.trim().toLowerCase();
+            if (kw && !existingKws.has(kw)) {
+              customRules.push({ keyword: kw, category: r.category });
+              existingKws.add(kw);
+            }
+          }
+          isDemoActive = false;
+          saveState();
+          saveRules();
+          renderAll();
+          document.getElementById('importTextarea').value = '';
+          document.getElementById('importFileName').textContent = 'Atau tempel kode backup di bawah';
+          document.getElementById('exportModal').classList.add('hidden');
+          showToast(`Berhasil mengekstrak ${addedCount} transaksi baru (duplikat dilewati).`);
+        }
+      };
+
+      if (mode === 'replace') {
+        openConfirm(
+          'Ganti Semua Data?',
+          `Seluruh data saat ini (${transactions.length} transaksi) akan diganti dengan ${validTx.length} transaksi dari backup.`,
+          doApply
+        );
+      } else {
+        doApply();
+      }
+    }
+
+    function exportCSV() {
+      const data = buildExportData();
       lastExportCSV = data.csv;
       lastExportTSV = data.tsv;
-      document.getElementById('exportInfo').textContent = `Siap mengexport ${data.count} transaksi sesuai filter saat ini.`;
+      document.getElementById('exportInfo').textContent = data.count > 0
+        ? `Siap mengexport ${data.count} transaksi sesuai filter saat ini.`
+        : 'Belum ada transaksi untuk diexport ke CSV.';
       document.getElementById('exportTextarea').value = data.csv;
+      document.getElementById('importError').classList.add('hidden');
+      updateBackupStatusUI();
+      switchExportTab('backup');
       document.getElementById('exportModal').classList.remove('hidden');
     }
 
@@ -2378,6 +2641,29 @@
       });
       document.getElementById('btnDownloadCSV').addEventListener('click', () => {
         triggerDownloadCSV(lastExportCSV);
+      });
+      document.getElementById('tabBackup').addEventListener('click', () => switchExportTab('backup'));
+      document.getElementById('tabCSV').addEventListener('click', () => switchExportTab('csv'));
+      document.getElementById('btnDownloadBackup').addEventListener('click', downloadBackupJSON);
+      document.getElementById('btnCopyBackup').addEventListener('click', copyBackupJSON);
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        document.getElementById('importFileName').textContent = file.name;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('importTextarea').value = String(reader.result || '');
+          document.getElementById('importError').classList.add('hidden');
+          showToast(`File "${file.name}" siap diekstrak! Klik tombol Ekstrak Data.`);
+        };
+        reader.onerror = () => {
+          showToast('Gagal membaca file backup.');
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btnExtractBackup').addEventListener('click', () => {
+        extractBackupFromText(document.getElementById('importTextarea').value);
       });
 
       // Edit Modal events

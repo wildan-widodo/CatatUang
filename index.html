@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -328,6 +329,19 @@
         </div>
 
         <button
+          id="btnScanReceipt"
+          type="button"
+          title="Scan bukti transfer (gambar/screenshot)"
+          aria-label="Scan bukti transfer"
+          class="p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-600 text-slate-600 transition shrink-0"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/>
+          </svg>
+        </button>
+
+        <button
           id="btnVoice"
           type="button"
           title="Rekam suara (bahasa Indonesia)"
@@ -388,7 +402,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp)</label>
-            <input id="editAmount" type="number" min="1" step="1" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <input id="editAmount" type="text" inputmode="numeric" placeholder="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 tabular-nums font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
           </div>
         </div>
         <div>
@@ -595,6 +609,130 @@
       <div class="flex items-center justify-end gap-2">
         <button id="confirmCancel" type="button" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
         <button id="confirmOk" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan Bukti Transfer (OCR) Modal -->
+  <div id="scanModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 modal-fade">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Scan Bukti Transfer (OCR)</h3>
+          <p class="text-xs text-slate-500">Upload screenshot atau foto bukti transfer — nominal, berita, tanggal & jam terbaca otomatis.</p>
+        </div>
+        <button id="closeScanModal" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Upload Dropzone -->
+        <div id="scanDropZone" class="border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-2xl p-4 text-center bg-slate-50/70 transition space-y-2">
+          <input id="receiptFileInput" type="file" accept="image/*" class="hidden" />
+          <div id="scanPreviewWrap" class="hidden flex justify-center">
+            <img id="scanPreviewImg" src="" alt="Preview bukti transfer" class="max-h-44 rounded-xl border border-slate-200 object-contain bg-white" />
+          </div>
+          <div id="scanPlaceholder" class="space-y-1 py-2">
+            <div class="w-11 h-11 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto text-xl">🧾</div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-700">Pilih Screenshot / Foto Bukti Transfer</p>
+            <p class="text-[11px] text-slate-400">BCA, Mandiri/Livin', BRI/BRImo, BNI, Jago, SeaBank, GoPay, DANA, QRIS</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <label for="receiptFileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">
+              Pilih Gambar
+            </label>
+          </div>
+        </div>
+
+        <!-- OCR Progress -->
+        <div id="scanProgressWrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-medium text-indigo-700">
+            <span id="scanProgressText">Menyiapkan pembaca teks (OCR)…</span>
+            <span id="scanProgressPct" class="tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-indigo-100 overflow-hidden">
+            <div id="scanProgressBar" class="h-full bg-indigo-600 transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Scan Error -->
+        <p id="scanError" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+        <!-- Extracted Result Form -->
+        <form id="scanResultForm" class="hidden space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Hasil Pembacaan (Cek & Koreksi)</h4>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Otomatis</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Jenis</label>
+              <select id="scanType" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                <option value="expense">Pengeluaran</option>
+                <option value="income">Pemasukan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp)</label>
+              <input id="scanAmount" type="text" inputmode="numeric" placeholder="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 tabular-nums font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Berita / Keperluan</label>
+            <input id="scanDesc" type="text" required placeholder="Mis. Bayar makan siang, Olshop..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Kategori</label>
+              <select id="scanCategory" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Detail Bank / Metode</label>
+              <input id="scanMethodDetail" type="text" placeholder="Transfer, BCA, Livin, QRIS..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Relasi Orang</label>
+              <select id="scanRelation" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                <option value="buat">🎁 Buat / Ke</option>
+                <option value="bareng">👥 Bareng</option>
+                <option value="dari">📩 Dari</option>
+                <option value="sendiri">👤 Sendiri</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nama Penerima / Orang</label>
+              <input id="scanPerson" type="text" list="peopleDatalist" placeholder="Opsional" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
+              <input id="scanDate" type="date" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Jam</label>
+              <input id="scanTime" type="time" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+          </div>
+
+          <details class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-600">
+            <summary class="cursor-pointer font-semibold text-slate-700">Lihat teks mentah hasil OCR</summary>
+            <pre id="scanRawText" class="mt-2 whitespace-pre-wrap break-words font-mono text-[10px] text-slate-500 max-h-32 overflow-y-auto"></pre>
+          </details>
+
+          <div class="pt-2 flex items-center justify-end gap-2">
+            <button id="cancelScan" type="button" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">Simpan Catatan</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -884,6 +1022,22 @@
       return `${timeStr} WIB${label ? ' · ' + label : ''}`;
     }
 
+    function formatThousandDots(val) {
+      const digits = String(val || '').replace(/\D/g, '');
+      if (!digits) return '';
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function formatPlainAmountsInText(str) {
+      // Format plain numeric amounts (>= 1000) with dots, skipping times like 14:30 / jam 14.30 and shorthand units like 50k
+      return String(str || '').replace(/\b(?:jam|pukul|pkl)\s*\d{1,2}[.:]\d{2}\b|\b\d{1,2}:\d{2}\b|(?<![\d.,:])(\d{4,})(?![\d.,:])(?!\s*(?:k|rb|ribu|jt|juta|m)\b)/gi, (match, num) => {
+        if (!num) return match;
+        // Skip likely calendar years 1990-2099
+        if (num.length === 4 && /^(199\d|20\d{2})$/.test(num)) return match;
+        return formatThousandDots(num);
+      });
+    }
+
     function formatRupiah(num) {
       const n = Math.round(Number(num) || 0);
       const abs = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -945,6 +1099,191 @@
       toastTimer = setTimeout(() => {
         el.classList.add('hidden');
       }, 2800);
+    }
+
+    // =========================================================================
+    // BANK TRANSFER RECEIPT PARSER (OCR)
+    // =========================================================================
+    const ID_MONTHS = {
+      jan: '01', januari: '01', january: '01',
+      feb: '02', februari: '02', february: '02',
+      mar: '03', maret: '03', march: '03',
+      apr: '04', april: '04',
+      mei: '05', may: '05',
+      jun: '06', juni: '06', june: '06',
+      jul: '07', juli: '07', july: '07',
+      agu: '08', ags: '08', agt: '08', agustus: '08', aug: '08', august: '08',
+      sep: '09', sept: '09', september: '09',
+      okt: '10', oktober: '10', oct: '10', october: '10',
+      nov: '11', november: '11',
+      des: '12', desember: '12', dec: '12', december: '12'
+    };
+
+    function parseReceiptMoney(str) {
+      if (!str) return null;
+      // Remove trailing decimal cents like ,00 or .00
+      let cleaned = str.replace(/[.,]00\b/g, '').trim();
+      const m = cleaned.match(/(\d{1,3}(?:[.,]\d{3})+|\d{4,9})/);
+      if (!m) return null;
+      const num = parseInt(m[1].replace(/[.,]/g, ''), 10);
+      if (isNaN(num) || num <= 0 || num > 1000000000) return null;
+      return num;
+    }
+
+    function parseBankReceipt(rawText) {
+      const lines = String(rawText || '')
+        .split(/\r?\n/)
+        .map(l => l.replace(/[\s\t]+/g, ' ').trim())
+        .filter(Boolean);
+      const joined = lines.join(' ');
+      const lower = joined.toLowerCase();
+
+      // 1. Bank / Method Detail
+      let methodDetail = 'Transfer';
+      if (/\bqris\b/i.test(joined)) methodDetail = 'QRIS';
+      else if (/\b(mybca|m-?bca|bca\s*mobile|\bbca\b)/i.test(joined)) methodDetail = 'BCA';
+      else if (/\b(livin|mandiri)\b/i.test(joined)) methodDetail = 'Mandiri';
+      else if (/\b(brimo|\bbri\b)\b/i.test(joined)) methodDetail = 'BRI';
+      else if (/\b(wondr|\bbni\b)\b/i.test(joined)) methodDetail = 'BNI';
+      else if (/\bseabank\b/i.test(joined)) methodDetail = 'SeaBank';
+      else if (/\bjago\b/i.test(joined)) methodDetail = 'Jago';
+      else if (/\bjenius\b/i.test(joined)) methodDetail = 'Jenius';
+      else if (/\bbsi\b/i.test(joined)) methodDetail = 'BSI';
+      else if (/\b(cimb|octo)\b/i.test(joined)) methodDetail = 'CIMB';
+      else if (/\bpermata\b/i.test(joined)) methodDetail = 'Permata';
+      else if (/\bgopay\b/i.test(joined)) methodDetail = 'GoPay';
+      else if (/\b(shopeepay|spay)\b/i.test(joined)) methodDetail = 'ShopeePay';
+      else if (/\bovo\b/i.test(joined)) methodDetail = 'OVO';
+      else if (/\bdana\b/i.test(joined)) methodDetail = 'DANA';
+
+      // 2. Amount (prioritize labeled lines first)
+      let amount = null;
+      const amtLabels = /(?:total\s*(?:transfer|bayar|transaksi|pembayaran)?|nominal|jumlah(?:\s*transfer)?|nilai\s*transfer|amount)/i;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (amtLabels.test(line)) {
+          // Try same line after Rp/IDR or digits
+          let val = parseReceiptMoney(line.replace(amtLabels, ''));
+          if (!val && lines[i + 1]) val = parseReceiptMoney(lines[i + 1]);
+          if (val && val >= 100) {
+            amount = val;
+            break;
+          }
+        }
+      }
+      // Fallback: pick largest Rp/IDR value in text
+      if (!amount) {
+        const rpMatches = [...joined.matchAll(/(?:rp|idr)\.?\s*([\d.,]+)/gi)];
+        let maxVal = 0;
+        for (const m of rpMatches) {
+          const val = parseReceiptMoney(m[1]);
+          if (val && val > maxVal && val >= 500) maxVal = val;
+        }
+        if (maxVal > 0) amount = maxVal;
+      }
+
+      // 3. Date & Time
+      let date = getTodayISO();
+      let time = getCurrentTime();
+
+      // Indonesian/English month name: "26 Des 2026" or "26 Desember 2026"
+      const monthRegex = /\b(\d{1,2})\s+(jan(?:uari|uary)?|feb(?:ruari|ruary)?|mar(?:et|ch)?|apr(?:il)?|mei|may|jun(?:i|e)?|jul(?:i|y)?|agu(?:stus)?|ags|agt|aug(?:ust)?|sep(?:t|tember)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|des(?:ember)?|dec(?:ember)?)\s+(\d{4})\b/i;
+      const mDateWord = joined.match(monthRegex);
+      if (mDateWord) {
+        const dd = String(parseInt(mDateWord[1], 10)).padStart(2, '0');
+        const mm = ID_MONTHS[mDateWord[2].toLowerCase()] || '01';
+        const yyyy = mDateWord[3];
+        date = `${yyyy}-${mm}-${dd}`;
+      } else {
+        const mISO = joined.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+        const mDMY = joined.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2}|\d{2})\b/);
+        if (mISO) {
+          date = `${mISO[1]}-${String(parseInt(mISO[2], 10)).padStart(2, '0')}-${String(parseInt(mISO[3], 10)).padStart(2, '0')}`;
+        } else if (mDMY) {
+          const yyyy = mDMY[3].length === 2 ? '20' + mDMY[3] : mDMY[3];
+          date = `${yyyy}-${String(parseInt(mDMY[2], 10)).padStart(2, '0')}-${String(parseInt(mDMY[1], 10)).padStart(2, '0')}`;
+        }
+      }
+
+      // Time: HH:MM:SS or HH:MM (prefer near WIB/WITA/WIT)
+      const mTime = joined.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)(?::[0-5]\d)?\s*(?:wib|wita|wit)\b/i)
+        || joined.match(/\b([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?\b/);
+      if (mTime) {
+        time = `${String(parseInt(mTime[1], 10)).padStart(2, '0')}:${mTime[2]}`;
+      }
+
+      // Helper to extract value after a label (same line or next line)
+      function extractField(labelRegex, stopRegex) {
+        for (let i = 0; i < lines.length; i++) {
+          const m = lines[i].match(labelRegex);
+          if (m) {
+            let val = lines[i].slice(m.index + m[0].length).replace(/^[\s:;\-–—]+/, '').trim();
+            if (!val && lines[i + 1] && (!stopRegex || !stopRegex.test(lines[i + 1]))) {
+              val = lines[i + 1].trim();
+            }
+            if (val && val !== '-' && val !== ':') return val;
+          }
+        }
+        return '';
+      }
+
+      const stopLabels = /^(?:no\.?\s*ref|nomor|tanggal|waktu|status|nominal|jumlah|total|biaya|admin|sumber|dari|rekening|metode|berhasil|sukses)/i;
+
+      // 4. Berita / Keperluan
+      let memo = extractField(/^(?:berita|catatan|keterangan|pesan|keperluan|memo|deskripsi|remark)(?:\s*transfer)?\b/i, stopLabels);
+      // 5. Nama Penerima
+      let recipient = extractField(/^(?:nama\s+penerima|penerima|tujuan\s+transfer|tujuan|transfer\s+ke|merchant|beneficiary|kepada|ke)\b/i, stopLabels);
+      // Clean bank account digits out of recipient if mixed
+      if (recipient) {
+        recipient = recipient.replace(/\b\d{6,}\b/g, '').replace(/[\-–—]+$/g, '').trim();
+      }
+
+      const description = memo
+        ? memo.charAt(0).toUpperCase() + memo.slice(1)
+        : (recipient ? `Transfer ke ${capitalizeWords(recipient)}` : `Transfer ${methodDetail}`);
+
+      // 6. Auto-categorize using existing rules against memo + recipient
+      let category = 'Lainnya';
+      const catText = `${memo} ${recipient} ${description}`.toLowerCase();
+      let foundRule = false;
+      for (const r of customRules) {
+        const kw = (r.keyword || '').toLowerCase().trim();
+        if (kw && catText.includes(kw)) {
+          category = r.category;
+          foundRule = true;
+          break;
+        }
+      }
+      if (!foundRule) {
+        let bestLen = 0;
+        for (const [catName, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
+          for (const kw of keywords) {
+            if (kw.length <= 3) {
+              const escKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              if (new RegExp(`\\b${escKw}\\b`, 'i').test(catText) && kw.length > bestLen) {
+                bestLen = kw.length;
+                category = catName;
+              }
+            } else if (catText.includes(kw) && kw.length > bestLen) {
+              bestLen = kw.length;
+              category = catName;
+            }
+          }
+        }
+      }
+
+      return {
+        type: 'expense',
+        amount: amount || '',
+        description,
+        category,
+        methodDetail,
+        relation: recipient ? 'buat' : 'sendiri',
+        person: recipient ? capitalizeWords(recipient) : '',
+        date,
+        time,
+        rawText: lines.join('\n')
+      };
     }
 
     // =========================================================================
@@ -1981,6 +2320,8 @@
       const opts = CATEGORIES.map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.id)}</option>`).join('');
       document.getElementById('editCategory').innerHTML = opts;
       document.getElementById('ruleCategory').innerHTML = opts;
+      const sc = document.getElementById('scanCategory');
+      if (sc) sc.innerHTML = opts;
     }
 
     function renderRulesModal() {
@@ -2033,7 +2374,7 @@
       if (!tx) return;
       document.getElementById('editId').value = tx.id;
       document.getElementById('editType').value = tx.type;
-      document.getElementById('editAmount').value = tx.amount;
+      document.getElementById('editAmount').value = tx.amount ? formatThousandDots(tx.amount) : '';
       document.getElementById('editDesc').value = tx.description;
       document.getElementById('editRelation').value = tx.relation || 'sendiri';
       document.getElementById('editPerson').value = tx.person || '';
@@ -2391,11 +2732,182 @@
       });
 
       // Quick input live preview
+      document.getElementById('editAmount').addEventListener('input', (e) => {
+        e.target.value = formatThousandDots(e.target.value);
+      });
+
       const quickInput = document.getElementById('quickInput');
-      quickInput.addEventListener('input', updateLivePreview);
+      quickInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        const formatted = formatPlainAmountsInText(val);
+        if (formatted !== val) {
+          const pos = e.target.selectionStart || val.length;
+          const addedDots = (formatted.slice(0, pos + (formatted.length - val.length)).match(/\./g) || []).length - (val.slice(0, pos).match(/\./g) || []).length;
+          e.target.value = formatted;
+          const newPos = Math.max(0, Math.min(formatted.length, pos + Math.max(0, addedDots)));
+          try { e.target.setSelectionRange(newPos, newPos); } catch (_) {}
+        }
+        updateLivePreview();
+      });
       ['inputDate', 'inputTime', 'inputRelation', 'inputMethod', 'inputPerson'].forEach(id => {
         document.getElementById(id).addEventListener('input', updateLivePreview);
         document.getElementById(id).addEventListener('change', updateLivePreview);
+      });
+
+      // Scan Bukti Transfer (OCR) events
+      const scanModal = document.getElementById('scanModal');
+      const receiptFileInput = document.getElementById('receiptFileInput');
+      const scanPreviewWrap = document.getElementById('scanPreviewWrap');
+      const scanPreviewImg = document.getElementById('scanPreviewImg');
+      const scanPlaceholder = document.getElementById('scanPlaceholder');
+      const scanProgressWrap = document.getElementById('scanProgressWrap');
+      const scanProgressText = document.getElementById('scanProgressText');
+      const scanProgressPct = document.getElementById('scanProgressPct');
+      const scanProgressBar = document.getElementById('scanProgressBar');
+      const scanError = document.getElementById('scanError');
+      const scanResultForm = document.getElementById('scanResultForm');
+
+      function resetScanModal() {
+        scanPreviewWrap.classList.add('hidden');
+        scanPreviewImg.src = '';
+        scanPlaceholder.classList.remove('hidden');
+        scanProgressWrap.classList.add('hidden');
+        scanError.classList.add('hidden');
+        scanResultForm.classList.add('hidden');
+        scanProgressBar.style.width = '0%';
+        scanProgressPct.textContent = '0%';
+      }
+
+      function closeScanModal() {
+        scanModal.classList.add('hidden');
+      }
+
+      document.getElementById('scanAmount').addEventListener('input', (e) => {
+        const formatted = formatThousandDots(e.target.value);
+        e.target.value = formatted;
+      });
+
+      document.getElementById('btnScanReceipt').addEventListener('click', () => {
+        resetScanModal();
+        scanModal.classList.remove('hidden');
+      });
+      document.getElementById('closeScanModal').addEventListener('click', closeScanModal);
+      document.getElementById('cancelScan').addEventListener('click', closeScanModal);
+      scanModal.addEventListener('click', (e) => {
+        if (e.target.id === 'scanModal') closeScanModal();
+      });
+
+      receiptFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        e.target.value = '';
+
+        scanError.classList.add('hidden');
+        scanResultForm.classList.add('hidden');
+        scanPlaceholder.classList.add('hidden');
+
+        // Show image preview
+        const reader = new FileReader();
+        reader.onload = () => {
+          scanPreviewImg.src = String(reader.result || '');
+          scanPreviewWrap.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+
+        if (typeof Tesseract === 'undefined') {
+          scanError.textContent = 'Pembaca teks (OCR) belum termuat. Pastikan perangkat terhubung ke internet lalu muat ulang halaman.';
+          scanError.classList.remove('hidden');
+          return;
+        }
+
+        scanProgressWrap.classList.remove('hidden');
+        scanProgressText.textContent = 'Memulai OCR…';
+        scanProgressPct.textContent = '0%';
+        scanProgressBar.style.width = '0%';
+
+        try {
+          const result = await Tesseract.recognize(file, 'ind+eng', {
+            logger: (m) => {
+              if (m && typeof m.progress === 'number') {
+                const pct = Math.round(m.progress * 100);
+                scanProgressBar.style.width = `${pct}%`;
+                scanProgressPct.textContent = `${pct}%`;
+                if (m.status === 'loading tesseract core' || m.status === 'loading language traineddata') {
+                  scanProgressText.textContent = 'Memuat model bahasa Indonesia…';
+                } else if (m.status === 'recognizing text') {
+                  scanProgressText.textContent = 'Membaca teks bukti transfer…';
+                } else {
+                  scanProgressText.textContent = 'Memproses gambar…';
+                }
+              }
+            }
+          });
+
+          const text = (result && result.data && result.data.text) ? result.data.text : '';
+          if (!text.trim()) {
+            throw new Error('empty_text');
+          }
+
+          const parsed = parseBankReceipt(text);
+          document.getElementById('scanType').value = parsed.type;
+          document.getElementById('scanAmount').value = parsed.amount ? formatThousandDots(parsed.amount) : '';
+          document.getElementById('scanDesc').value = parsed.description;
+          document.getElementById('scanCategory').value = parsed.category;
+          document.getElementById('scanMethodDetail').value = parsed.methodDetail;
+          document.getElementById('scanRelation').value = parsed.relation;
+          document.getElementById('scanPerson').value = parsed.person;
+          document.getElementById('scanDate').value = parsed.date;
+          document.getElementById('scanTime').value = parsed.time;
+          document.getElementById('scanRawText').textContent = parsed.rawText;
+
+          scanProgressWrap.classList.add('hidden');
+          scanResultForm.classList.remove('hidden');
+          showToast('Bukti transfer terbaca! Silakan cek lalu klik Simpan Catatan.');
+        } catch (err) {
+          scanProgressWrap.classList.add('hidden');
+          scanError.textContent = err && err.message === 'empty_text'
+            ? 'Teks tidak terbaca dari gambar. Coba pakai screenshot yang lebih jernih dan tidak terpotong.'
+            : 'Gagal memproses gambar OCR (butuh koneksi internet untuk memuat model OCR). Silakan coba lagi.';
+          scanError.classList.remove('hidden');
+        }
+      });
+
+      scanResultForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = parseInt(String(document.getElementById('scanAmount').value || '').replace(/\D/g, ''), 10) || 0;
+        if (!amt || amt <= 0) {
+          scanError.textContent = 'Masukkan nominal transfer yang valid.';
+          scanError.classList.remove('hidden');
+          return;
+        }
+        const category = document.getElementById('scanCategory').value;
+        const person = capitalizeWords(document.getElementById('scanPerson').value.trim());
+        const relation = person ? document.getElementById('scanRelation').value : 'sendiri';
+        const isDebt = category === 'Hutang' || category === 'Piutang';
+
+        const tx = {
+          id: genId(),
+          date: document.getElementById('scanDate').value || getTodayISO(),
+          time: document.getElementById('scanTime').value || getCurrentTime(),
+          type: document.getElementById('scanType').value,
+          description: document.getElementById('scanDesc').value.trim() || 'Transfer',
+          amount: amt,
+          method: 'Non-Cash',
+          methodDetail: document.getElementById('scanMethodDetail').value.trim() || 'Transfer',
+          category,
+          relation,
+          person,
+          debtStatus: isDebt ? 'unpaid' : null,
+          raw: `[Scan OCR] ${document.getElementById('scanDesc').value.trim()}`
+        };
+
+        transactions.unshift(tx);
+        isDemoActive = false;
+        saveState();
+        closeScanModal();
+        renderAll();
+        const pLabel = tx.person ? formatPersonBadge(tx.relation, tx.person) : '';
+        showToast(t().toastSaved(tx.description, formatRupiah(tx.amount), tx.methodDetail, pLabel));
       });
 
       // Voice Input (Web Speech API - Bahasa Indonesia)
@@ -2678,7 +3190,7 @@
         const idx = transactions.findIndex(x => x.id === id);
         if (idx === -1) return;
 
-        const amt = Math.round(Number(document.getElementById('editAmount').value));
+        const amt = parseInt(String(document.getElementById('editAmount').value || '').replace(/\D/g, ''), 10) || 0;
         if (!amt || amt <= 0) return;
 
         const method = document.getElementById('editMethod').value;
